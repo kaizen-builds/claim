@@ -1,78 +1,101 @@
-import { notFound } from "next/navigation";
 import Link from "next/link";
-import { StatusPill } from "@/components/ClaimCard";
-import { DemoBanner, Header } from "@/components/Header";
-import { demoClaims } from "@/lib/demo";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { ClaimActions } from "@/components/ClaimActions";
+import { DemoTag, StatusPill, clockLine } from "@/components/ClaimCard";
+import { Header } from "@/components/Header";
+import { chainNow, getClaim, getProfile } from "@/lib/server/chain";
+import { explorerAddress, fmtUsdc } from "@/lib/solana";
+import { phaseOf } from "@/lib/view";
 
-export function generateStaticParams() {
-  return demoClaims.map((c) => ({ id: String(c.id) }));
-}
-
-export default async function ClaimPage({ params }: PageProps<"/c/[id]">) {
+async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
-  const claim = demoClaims.find((c) => String(c.id) === id);
+  if (!/^\d+$/.test(id)) notFound();
+  const claim = await getClaim(Number(id));
   if (!claim) notFound();
-  const pct = Math.round((claim.faded / claim.stake) * 100);
-  const open = claim.stake - claim.faded;
+  const [profile, now] = await Promise.all([getProfile(claim.handle), chainNow()]);
+  const phase = phaseOf(claim, now);
+  const pct = Math.round((claim.fadeTotal / claim.stake) * 100);
 
   return (
     <>
-      <Header />
-      <DemoBanner />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-14">
-        <Link href="/" className="text-sm text-stone-500 hover:text-stone-900">← All claims</Link>
-        <div className="mt-8 flex items-center justify-between">
-          <span className="text-stone-500">@{claim.handle} said</span>
-          <StatusPill status={claim.status} />
-        </div>
-        <blockquote className="font-serif mt-4 text-4xl leading-tight text-stone-900">“{claim.text}”</blockquote>
+      <div className="mt-8 flex items-center justify-between gap-3">
+        <Link href={`/u/${claim.handle}`} className="flex items-center gap-2 text-stone-500 hover:text-stone-900">
+          @{claim.handle} said <DemoTag handle={claim.handle} />
+        </Link>
+        <StatusPill phase={phase} />
+      </div>
+      <blockquote className="font-serif mt-4 text-4xl leading-tight text-stone-900">“{claim.text}”</blockquote>
+      {claim.postUrl && (
+        <a href={claim.postUrl} target="_blank" className="mt-3 inline-block text-sm text-stone-500 underline">
+          Original post
+        </a>
+      )}
 
-        <dl className="mt-10 grid grid-cols-2 gap-6 rounded-3xl border border-stone-200 bg-white p-6 text-sm">
-          <div>
-            <dt className="text-stone-500">Settled by</dt>
-            <dd className="mt-1 text-stone-900">{claim.source}</dd>
-          </div>
-          <div>
-            <dt className="text-stone-500">Clock</dt>
-            <dd className="mt-1 text-stone-900">{claim.timeLabel}</dd>
-          </div>
-          <div>
-            <dt className="text-stone-500">Author&apos;s stake</dt>
-            <dd className="mt-1 font-mono text-stone-900">{claim.stake} dUSDC</dd>
-          </div>
-          <div>
-            <dt className="text-stone-500">Faded</dt>
-            <dd className="mt-1 font-mono text-stone-900">
-              {claim.faded} dUSDC · {claim.faders} {claim.faders === 1 ? "person" : "people"}
+      <dl className="mt-10 grid grid-cols-2 gap-6 rounded-3xl border border-stone-200 bg-white p-6 text-sm">
+        <div>
+          <dt className="text-stone-500">Settled by</dt>
+          <dd className="mt-1 text-stone-900">{claim.source}</dd>
+        </div>
+        <div>
+          <dt className="text-stone-500">Clock</dt>
+          <dd className="mt-1 text-stone-900">{clockLine(claim, phase, now)}</dd>
+        </div>
+        <div>
+          <dt className="text-stone-500">Author&apos;s stake</dt>
+          <dd className="mt-1 font-mono text-stone-900">{fmtUsdc(claim.stake)} dUSDC</dd>
+        </div>
+        <div>
+          <dt className="text-stone-500">Faded</dt>
+          <dd className="mt-1 font-mono text-stone-900">
+            {fmtUsdc(claim.fadeTotal)} dUSDC · {claim.faders} {claim.faders === 1 ? "person" : "people"}
+          </dd>
+        </div>
+        {claim.evidence && (
+          <div className="col-span-2">
+            <dt className="text-stone-500">Evidence</dt>
+            <dd className="mt-1 break-all text-stone-900">
+              <a className="underline" href={claim.evidence} target="_blank">{claim.evidence}</a>
             </dd>
           </div>
-        </dl>
+        )}
+      </dl>
 
-        {claim.status === "backed" && (
-          <section className="mt-8">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
-              <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
-            </div>
-            <p className="mt-2 text-sm text-stone-500">
-              {open} dUSDC of the author&apos;s stake is still open to fade, at even money.
-            </p>
-            <button disabled className="mt-6 w-full rounded-full bg-stone-900 py-4 text-base font-medium text-white opacity-90">
-              Fade @{claim.handle}
-            </button>
-          </section>
-        )}
-        {claim.status === "waiting" && (
-          <button disabled className="mt-8 w-full rounded-full bg-emerald-700 py-4 text-base font-medium text-white opacity-90">
-            I&apos;m @{claim.handle}. Back it with {claim.stake} dUSDC
-          </button>
-        )}
-        {claim.status === "unbacked" && (
-          <p className="mt-8 rounded-3xl bg-rose-50 p-6 text-rose-900">
-            @{claim.handle} had 24 hours to lock {claim.stake} dUSDC behind this and didn&apos;t. That&apos;s now
-            permanent on their record.
-          </p>
-        )}
-        <p className="mt-6 text-center text-xs text-stone-400">Buttons go live once wallet connect is wired to devnet.</p>
+      {(phase === "backed" || phase === "settling") && (
+        <div className="mt-8">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
+            <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-2 text-sm text-stone-500">{pct}% of the stake has been faded.</p>
+        </div>
+      )}
+      {(phase === "unbacked" || phase === "lapsed") && (
+        <p className="mt-8 rounded-3xl bg-rose-50 p-6 text-rose-900">
+          @{claim.handle} had 24 hours to lock {fmtUsdc(claim.stake)} dUSDC behind this and didn&apos;t.
+          {phase === "unbacked" ? " That's now permanent on their record." : " Anyone can stamp it on their record now."}
+        </p>
+      )}
+
+      <ClaimActions claim={claim} phase={phase} profileWallet={profile?.wallet ?? null} />
+
+      <p className="mt-10 text-center text-xs text-stone-400">
+        <a className="underline" href={explorerAddress(claim.address)} target="_blank">Claim #{claim.id} on Solana Explorer</a>
+      </p>
+    </>
+  );
+}
+
+export default function ClaimPage({ params }: PageProps<"/c/[id]">) {
+  return (
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
+        <Link href="/" className="text-sm text-stone-500 hover:text-stone-900">← All claims</Link>
+        <Suspense fallback={<p className="mt-10 text-stone-400">Reading the chain…</p>}>
+          <ClaimBody params={params} />
+        </Suspense>
       </main>
     </>
   );

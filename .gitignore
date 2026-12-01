@@ -9,3 +9,7 @@ app/.next/
 app/node_modules/
 .env*
 !.env.example
+.ledger-local/
+validator.log
+next-start.log
+test-run.log

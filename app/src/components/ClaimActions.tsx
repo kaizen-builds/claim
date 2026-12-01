@@ -1,0 +1,227 @@
+"use client";
+
+import { address, getBase64Decoder, getUtf8Encoder } from "@solana/kit";
+import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import {
+  fetchMaybePosition,
+  findPositionPda,
+  findProfilePda,
+  getBackClaimInstructionAsync,
+  getClaimAuthorPayoutInstructionAsync,
+  getClaimPayoutInstructionAsync,
+  getExpireUnbackedInstruction,
+  getFadeInstructionAsync,
+} from "@/claim-client";
+import { client } from "@/app/providers";
+import { linkMessage } from "@/lib/linkMessage";
+import { DUSDC_MINT, explorerTx, fmtUsdc } from "@/lib/solana";
+import { useWalletTools } from "@/lib/useWalletTools";
+import type { ClaimView, Phase } from "@/lib/view";
+
+type Pos = { amount: number; claimed: boolean } | null;
+
+const btn = "w-full rounded-full py-4 text-base font-medium text-white disabled:opacity-40";
+
+export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView; phase: Phase; profileWallet: string | null }) {
+  const router = useRouter();
+  const t = useWalletTools();
+  const { me, signer, dusdc, busy, error, run, faucet, lastSig } = t;
+  const [position, setPosition] = useState<Pos>(null);
+  const remaining = claim.stake - claim.fadeTotal;
+  const [amount, setAmount] = useState(String(Math.min(10, remaining / 1e6)));
+
+  const loadPosition = useCallback(async () => {
+    if (!me) return setPosition(null);
+    const [pda] = await findPositionPda({ claim: address(claim.address), fader: address(me) });
+    const p = await fetchMaybePosition(client.rpc, pda);
+    setPosition(p.exists ? { amount: Number(p.data.amount), claimed: p.data.claimed } : null);
+  }, [me, claim.address]);
+  useEffect(() => {
+    // Load this wallet's fade position whenever the wallet changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadPosition();
+  }, [loadPosition]);
+
+  const mint = DUSDC_MINT!;
+  const claimAddr = address(claim.address);
+  const myAta = async () => (await findAssociatedTokenPda({ owner: address(me!), mint, tokenProgram: TOKEN_PROGRAM_ADDRESS }))[0];
+  const profile = async () => (await findProfilePda({ handle: claim.handle }))[0];
+  const done = async (sig: string | null) => {
+    if (sig) {
+      await loadPosition();
+      router.refresh();
+    }
+  };
+
+  const isAuthor = !!me && me === profileWallet;
+  const isBacker = !!me && me === claim.backer;
+  const [linking, setLinking] = useState(false);
+  const [linkErr, setLinkErr] = useState<string | null>(null);
+
+  async function link() {
+    if (!me) return;
+    setLinking(true);
+    setLinkErr(null);
+    try {
+      const sigBytes = await client.wallet.signMessage(getUtf8Encoder().encode(linkMessage(claim.handle, me)));
+      const r = await fetch("/api/link", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: me, handle: claim.handle, signature: getBase64Decoder().decode(sigBytes) }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      router.refresh();
+    } catch (e) {
+      setLinkErr((e as Error).message);
+    } finally {
+      setLinking(false);
+    }
+  }
+
+  const needFunds = (need: number) =>
+    dusdc !== null && dusdc < need ? (
+      <button onClick={faucet} disabled={busy !== null} className="mt-3 w-full rounded-full border border-stone-300 bg-white py-3 text-sm font-medium text-stone-800">
+        {busy === "faucet" ? "Minting test dUSDC…" : `You have ${fmtUsdc(dusdc)} dUSDC. Get 100 test dUSDC`}
+      </button>
+    ) : null;
+
+  let body: React.ReactNode = null;
+  if (!me) {
+    body = <p className="rounded-3xl bg-white p-6 text-center text-stone-600">Connect a wallet to back, fade or settle this claim.</p>;
+  } else if (phase === "waiting") {
+    body = isAuthor ? (
+      <>
+        <button
+          disabled={busy !== null || (dusdc ?? 0) < claim.stake}
+          onClick={async () =>
+            done(await run("back", async () => [
+              await getBackClaimInstructionAsync({ author: signer!, profile: await profile(), claim: claimAddr, authorToken: await myAta(), mint }),
+            ]))
+          }
+          className={`${btn} bg-emerald-700`}
+        >
+          {busy === "back" ? "Confirm in your wallet…" : `Back it: lock ${fmtUsdc(claim.stake)} dUSDC`}
+        </button>
+        {needFunds(claim.stake)}
+      </>
+    ) : (
+      <div className="rounded-3xl border border-stone-200 bg-white p-6">
+        <p className="text-stone-700">
+          Only @{claim.handle} can back this.{" "}
+          {profileWallet ? "Their wallet is already linked." : "Are you them? Link this wallet first."}
+        </p>
+        {!profileWallet && (
+          <>
+            <button onClick={link} disabled={linking} className="mt-4 w-full rounded-full bg-stone-900 py-3 text-sm font-medium text-white disabled:opacity-40">
+              {linking ? "Sign the message in your wallet…" : `I'm @${claim.handle}: link this wallet`}
+            </button>
+            <p className="mt-2 text-xs text-amber-800">Demo step: there&apos;s no X sign-in yet, so on devnet any unlinked handle can be claimed.</p>
+            {linkErr && <p className="mt-2 text-sm text-rose-700">{linkErr}</p>}
+          </>
+        )}
+      </div>
+    );
+  } else if (phase === "lapsed") {
+    body = (
+      <button
+        disabled={busy !== null}
+        onClick={async () => done(await run("expire", async () => [getExpireUnbackedInstruction({ profile: await profile(), claim: claimAddr })]))}
+        className={`${btn} bg-rose-600`}
+      >
+        {busy === "expire" ? "Confirm in your wallet…" : `Stamp it: @${claim.handle} wouldn't back it`}
+      </button>
+    );
+  } else if (phase === "backed") {
+    body = isBacker ? (
+      <p className="rounded-3xl bg-emerald-50 p-6 text-emerald-900">You backed this. {fmtUsdc(remaining)} dUSDC of your stake is still open to faders.</p>
+    ) : remaining <= 0 ? (
+      <p className="rounded-3xl bg-white p-6 text-stone-600">The author&apos;s stake is fully matched. No room left to fade.</p>
+    ) : (
+      <>
+        <div className="flex gap-3">
+          <input
+            type="number"
+            min="0.01"
+            max={remaining / 1e6}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="w-32 rounded-full border border-stone-300 bg-white px-5 font-mono outline-none focus:border-stone-900"
+          />
+          <button
+            disabled={busy !== null || !(Number(amount) > 0) || Number(amount) * 1e6 > remaining || (dusdc ?? 0) < Number(amount) * 1e6}
+            onClick={async () =>
+              done(await run("fade", async () => [
+                await getFadeInstructionAsync({
+                  fader: signer!,
+                  profile: await profile(),
+                  claim: claimAddr,
+                  faderToken: await myAta(),
+                  mint,
+                  amount: BigInt(Math.round(Number(amount) * 1e6)),
+                }),
+              ]))
+            }
+            className={`${btn} flex-1 bg-stone-900`}
+          >
+            {busy === "fade" ? "Confirm in your wallet…" : `Fade @${claim.handle}`}
+          </button>
+        </div>
+        <p className="mt-2 text-sm text-stone-500">Even money: if they&apos;re wrong you get 2× back. Up to {fmtUsdc(remaining)} dUSDC is open.</p>
+        {position && <p className="mt-1 text-sm text-stone-700">You&apos;ve faded {fmtUsdc(position.amount)} dUSDC so far.</p>}
+        {needFunds(Number(amount) * 1e6)}
+      </>
+    );
+  } else if (phase === "settling") {
+    body = <p className="rounded-3xl bg-sky-50 p-6 text-sky-900">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
+  } else if (phase === "right" || phase === "wrong") {
+    const authorGets = phase === "right" ? claim.stake + claim.fadeTotal : claim.stake - claim.fadeTotal;
+    body = (
+      <div className="space-y-3">
+        {isBacker && !claim.authorPaid && (
+          <button
+            disabled={busy !== null}
+            onClick={async () =>
+              done(await run("author", async () => [
+                await getClaimAuthorPayoutInstructionAsync({ author: signer!, profile: await profile(), claim: claimAddr, authorToken: await myAta(), mint }),
+              ]))
+            }
+            className={`${btn} bg-emerald-700`}
+          >
+            {busy === "author" ? "Confirm in your wallet…" : `Collect ${fmtUsdc(authorGets)} dUSDC`}
+          </button>
+        )}
+        {position && !position.claimed && (
+          <button
+            disabled={busy !== null}
+            onClick={async () =>
+              done(await run("payout", async () => [
+                await getClaimPayoutInstructionAsync({ fader: signer!, claim: claimAddr, faderToken: await myAta(), mint }),
+              ]))
+            }
+            className={`${btn} bg-stone-900`}
+          >
+            {busy === "payout" ? "Confirm in your wallet…" : phase === "wrong" ? `Collect ${fmtUsdc(position.amount * 2)} dUSDC` : "Close your position (author was right)"}
+          </button>
+        )}
+        {!(isBacker && !claim.authorPaid) && !(position && !position.claimed) && (
+          <p className="rounded-3xl bg-white p-6 text-center text-stone-600">Settled. Nothing left for this wallet to collect.</p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <section className="mt-8">
+      {body}
+      {error && <p className="mt-3 text-sm text-rose-700">{error}</p>}
+      {lastSig && (
+        <a href={explorerTx(lastSig)} target="_blank" className="mt-3 block text-center text-sm text-stone-500 underline">
+          View the last transaction
+        </a>
+      )}
+    </section>
+  );
+}

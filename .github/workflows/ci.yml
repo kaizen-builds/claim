@@ -24,6 +24,7 @@ jobs:
           sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.10/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
       - name: Install Anchor CLI
+        working-directory: ${{ runner.temp }}
         run: |
           cargo install --git https://github.com/solana-foundation/anchor avm --tag v1.1.2 --locked --force
           avm install 1.1.2 && avm use 1.1.2
@@ -45,5 +46,5 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run lint
-      - run: npx tsc --noEmit
+      - run: npx next typegen && npx tsc --noEmit
       - run: npm run build
