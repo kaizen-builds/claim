@@ -46,7 +46,9 @@ pub fn handle_back_claim(ctx: Context<BackClaim>) -> Result<()> {
     )?;
 
     claim.status = ClaimStatus::Backed;
+    claim.backer = ctx.accounts.author.key();
     profile.backed = profile.backed.checked_add(1).ok_or(ClaimError::Overflow)?;
+    profile.active_stakes = profile.active_stakes.checked_add(1).ok_or(ClaimError::Overflow)?;
     emit!(ClaimBacked { id: claim.id, author: ctx.accounts.author.key(), stake: claim.stake });
     Ok(())
 }

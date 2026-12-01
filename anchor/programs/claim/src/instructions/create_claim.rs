@@ -78,6 +78,7 @@ pub fn handle_create_claim(
     claim.source = source;
     claim.post_url = post_url;
     claim.resolver = resolver;
+    claim.backer = Pubkey::default();
     claim.stake = stake;
     claim.created_at = now;
     claim.back_by = back_by;

@@ -148,6 +148,13 @@ describe("claim: put up or shut up", () => {
       .signers([who])
       .rpc();
 
+  const link = (handle: string, wallet: Keypair) =>
+    program.methods
+      .linkHandle(handle)
+      .accountsPartial({ wallet: wallet.publicKey, attestor: attestor.publicKey, config: configPda, profile: profilePda(handle) })
+      .signers([attestor])
+      .rpc();
+
   let resolvesAt: number;
 
   before(async () => {
@@ -179,17 +186,17 @@ describe("claim: put up or shut up", () => {
       program.methods
         .linkHandle("alice")
         .accountsPartial({ wallet: alice.publicKey, attestor: fakeAttestor.publicKey, config: configPda, profile: profilePda("alice") })
-        .signers([alice, fakeAttestor])
+        .signers([fakeAttestor])
         .rpc(),
       "NotAttestor"
     );
   });
 
-  it("links @alice to her wallet with the attestor's co-signature", async () => {
+  it("the attestor links @alice to her wallet (and pays for it)", async () => {
     await program.methods
       .linkHandle("alice")
       .accountsPartial({ wallet: alice.publicKey, attestor: attestor.publicKey, config: configPda, profile: profilePda("alice") })
-      .signers([alice, attestor])
+      .signers([attestor])
       .rpc();
     const p = await program.account.profile.fetch(profilePda("alice"));
     assert.equal(p.handle, "alice");
@@ -234,6 +241,15 @@ describe("claim: put up or shut up", () => {
     const p = await program.account.profile.fetch(profilePda("alice"));
     assert.equal(p.backed, 2);
     await expectErr(back(0, "alice", alice), "NotOpen");
+  });
+
+  it("a handle with money locked can't be re-linked to another wallet", async () => {
+    const p = await program.account.profile.fetch(profilePda("alice"));
+    assert.equal(p.activeStakes, 2);
+    await expectErr(link("alice", rando), "HandleLocked");
+    await link("alice", alice); // re-linking the same wallet is a no-op and allowed
+    const c0 = await program.account.claim.fetch(claimPda(0));
+    assert.ok(c0.backer.equals(alice.publicKey));
   });
 
   it("@bob's claim can't be expired while the window is open", async () => {
@@ -328,5 +344,13 @@ describe("claim: put up or shut up", () => {
       { claims: pb.claims, backed: pb.backed, unbacked: pb.unbacked },
       { claims: 1, backed: 0, unbacked: 1 }
     );
+  });
+
+  it("once every author payout is collected, the handle can be re-linked", async () => {
+    const p = await program.account.profile.fetch(profilePda("alice"));
+    assert.equal(p.activeStakes, 0);
+    await link("alice", rando);
+    const after = await program.account.profile.fetch(profilePda("alice"));
+    assert.ok(after.wallet.equals(rando.publicKey));
   });
 });

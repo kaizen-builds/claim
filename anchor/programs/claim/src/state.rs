@@ -26,6 +26,9 @@ pub struct Profile {
     pub unbacked: u32,
     pub right: u32,
     pub wrong: u32,
+    /// Backed claims whose author payout hasn't been collected yet.
+    /// While > 0 the handle can't be re-linked to another wallet.
+    pub active_stakes: u32,
     pub bump: u8,
 }
 
@@ -55,6 +58,8 @@ pub struct Claim {
     #[max_len(200)]
     pub post_url: String,
     pub resolver: Pubkey,
+    /// Wallet that backed the claim (set in back_claim); receives the author payout.
+    pub backer: Pubkey,
     pub stake: u64,
     pub created_at: i64,
     pub back_by: i64,

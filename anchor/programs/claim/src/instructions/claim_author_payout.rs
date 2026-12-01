@@ -10,7 +10,7 @@ pub struct ClaimAuthorPayout<'info> {
     pub author: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = mint)]
     pub config: Account<'info, Config>,
-    #[account(seeds = [PROFILE_SEED, claim.handle.as_bytes()], bump = profile.bump)]
+    #[account(mut, seeds = [PROFILE_SEED, claim.handle.as_bytes()], bump = profile.bump)]
     pub profile: Account<'info, Profile>,
     #[account(mut, seeds = [CLAIM_SEED, claim.id.to_le_bytes().as_ref()], bump = claim.bump)]
     pub claim: Account<'info, Claim>,
@@ -23,11 +23,13 @@ pub struct ClaimAuthorPayout<'info> {
 }
 
 pub fn handle_claim_author_payout(ctx: Context<ClaimAuthorPayout>) -> Result<()> {
-    require_keys_eq!(ctx.accounts.author.key(), ctx.accounts.profile.wallet, ClaimError::NotAuthor);
     let claim = &mut ctx.accounts.claim;
+    require_keys_eq!(ctx.accounts.author.key(), claim.backer, ClaimError::NotAuthor);
     require!(claim.status == ClaimStatus::Resolved, ClaimError::NotResolved);
     require!(!claim.author_paid, ClaimError::AlreadyPaid);
     claim.author_paid = true;
+    let profile = &mut ctx.accounts.profile;
+    profile.active_stakes = profile.active_stakes.saturating_sub(1);
 
     let amount = if claim.author_right {
         claim.stake.checked_add(claim.fade_total).ok_or(ClaimError::Overflow)?

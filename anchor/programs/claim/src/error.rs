@@ -44,6 +44,8 @@ pub enum ClaimError {
     NotResolved,
     #[msg("Already paid out")]
     AlreadyPaid,
+    #[msg("This handle has money locked in a backed claim and can't be re-linked yet")]
+    HandleLocked,
     #[msg("Arithmetic overflow")]
     Overflow,
 }
