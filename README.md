@@ -13,10 +13,11 @@ Built for the Solana **Perps & Prediction Markets** hackathon (Dec 2026). Devnet
 | | |
 |---|---|
 | Program ID | `EGyGbeK6DwdfkemC5XjYNx5R36eKDHECRuf8n5rhmArr` |
-| Devnet | deploy pending (see [Status](#status)) |
+| Devnet | deploy pending: waiting on devnet SOL (see [Status](#status)) |
 | IDL | [`idl/claim.json`](idl/claim.json) |
 | Generated client | [`app/src/claim-client`](app/src/claim-client) (Codama, Kit-native) |
-| Tests | `anchor/tests/claim.ts`, 17 passing on a local validator |
+| Tests | 17 program tests (`anchor/tests`), 19-check app e2e and 8-check Blink e2e (`app/scripts`) |
+| CI | GitHub Actions: program build + tests, app lint + typecheck + build |
 
 ## Why it's different
 
@@ -97,12 +98,32 @@ fade, and the unmatched part of the stake goes back to the author.
 - **Resolution:** the resolver and the resolution source are fixed at creation, before any money moves, and shown on
   every claim. Automatic resolution from price oracles is on the roadmap.
 
+## Blinks (Solana Actions)
+
+Every claim page has an Action API, so a `/c/<id>` link unfurls as a Blink in any Actions-aware client.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /actions.json` | maps `/c/*` to `/api/actions/claim/*` |
+| `GET /api/actions/claim/<id>` | Blink card: **Back it** while the author's window is open, **Fade 1 / 5 / 10 / custom** once backed, disabled when closed |
+| `POST /api/actions/claim/<id>?action=back` | unsigned transaction for the linked author to lock the stake |
+| `POST /api/actions/claim/<id>?action=fade&amount=<n>` | unsigned transaction to fade (creates the token account if needed) |
+| `GET /api/og/claim/<id>` | the card image: Blink icon and shareable receipt (`?format=wide` for X) |
+
+## App API
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/faucet` | mints 100 test dUSDC, plus 0.05 SOL for fees if the wallet is empty |
+| `POST /api/link` | demo handle link: the wallet signs a message, the attestor links the handle on-chain |
+
 ## Repo layout
 
 ```
 anchor/   Anchor 1.1.2 workspace: programs/claim (Rust), tests/claim.ts
 idl/      Anchor IDL (source of truth for the client)
 app/      Next.js 16 app: pages, API routes (Actions, faucet, link), Codama client in src/claim-client
+app/scripts/  bootstrap (mint + config), seed (DEMO claims), e2e + e2e-actions, codama
 PLAN.md   Scope, schedule, demo script, risks
 ```
 
@@ -114,10 +135,17 @@ Requirements: Rust, Solana CLI 3.1 (Agave), Anchor CLI 1.1.2, Node 20+.
 # program + tests (starts a local validator)
 cd anchor && npm install && npm test        # = anchor test --validator legacy
 
-# app
-cd app && npm install && npm run dev        # http://localhost:3000
-npm run codegen                             # regenerate the client after changing the program
+# local end to end
+solana-test-validator --reset --upgradeable-program EGyGbeK6DwdfkemC5XjYNx5R36eKDHECRuf8n5rhmArr anchor/target/deploy/claim.so ~/.config/solana/id.json
+cd app && npm install
+RPC_URL=http://127.0.0.1:8899 CLUSTER=localnet BACK_WINDOW=120 npm run bootstrap   # dUSDC mint + config, writes .env.local
+RPC_URL=http://127.0.0.1:8899 npx tsx scripts/seed.ts                               # optional DEMO claims
+npm run build && npx next start -p 3311
+APP_URL=http://localhost:3311 RPC_URL=http://127.0.0.1:8899 npm run e2e              # 19 checks
+npm run codegen                                                                     # regenerate the client after changing the program
 ```
+
+The server key (`OPS_SECRET`) is the attestor, faucet mint authority and demo resolver. It lives only in `.env.local` / Vercel env, never in git.
 
 ## What was built during the hackathon
 
@@ -128,10 +156,12 @@ Everything in this repo was written from scratch between Dec 2 and Dec 8, 2026. 
 - [x] Program: 9 instructions, 17 tests passing on a local validator
 - [x] Re-link lock: a handle with money locked can't be moved to another wallet
 - [x] IDL + generated Kit client
-- [ ] Devnet deploy and dUSDC faucet
-- [ ] Wallet connect + create / claim pages on devnet
-- [ ] Blinks for Back and Fade
-- [ ] Receipt cards
+- [x] Wallet connect (Wallet Standard via Kit: Phantom, Solflare, Backpack…), create / claim / profile pages on the real program
+- [x] dUSDC faucet + demo handle linking (server-attested, labelled demo)
+- [x] Blinks for Back and Fade, verified by signing the Action's transaction end to end
+- [x] Card image (Blink icon + receipt)
+- [ ] Devnet deploy (waiting on devnet SOL; public RPC airdrops are closed)
+- [ ] Resolver console, receipt download/share flow, Vercel deploy
 
 ## License
 

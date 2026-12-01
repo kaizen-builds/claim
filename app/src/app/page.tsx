@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ClaimCard } from "@/components/ClaimCard";
 import { DemoBanner, Header } from "@/components/Header";
 import { chainNow, listClaims } from "@/lib/server/chain";
-import { isDemoHandle } from "@/lib/solana";
+import { CLUSTER, isDemoHandle } from "@/lib/solana";
 
 const steps = [
   { n: "01", title: "Quote the take", body: "Paste a post or type the claim. Name where the answer will come from and when." },
@@ -76,7 +76,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="mx-auto w-full max-w-5xl px-6 py-10 text-sm text-stone-500">
-        Built on Solana. Stakes are escrowed by the Claim program, not by us. Devnet test money only.
+        Built on Solana. Stakes are escrowed by the Claim program, not by us. Test money only ({CLUSTER}).
       </footer>
     </>
   );

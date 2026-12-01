@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -85,6 +86,20 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
       </p>
     </>
   );
+}
+
+export async function generateMetadata({ params }: PageProps<"/c/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const claim = /^\d+$/.test(id) ? await getClaim(Number(id)).catch(() => null) : null;
+  if (!claim) return { title: "Claim" };
+  const title = `@${claim.handle}: “${claim.text}”`;
+  const image = `/api/og/claim/${id}?format=wide`;
+  return {
+    title,
+    description: `Put up or shut up. ${fmtUsdc(claim.stake)} dUSDC on the line. Settled by ${claim.source}.`,
+    openGraph: { title, images: [image] },
+    twitter: { card: "summary_large_image", title, images: [image] },
+  };
 }
 
 export default function ClaimPage({ params }: PageProps<"/c/[id]">) {
