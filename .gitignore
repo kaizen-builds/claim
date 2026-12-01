@@ -1,0 +1,11 @@
+keys/
+*.log
+test-results.txt
+node_modules/
+anchor/target/
+anchor/.anchor/
+anchor/test-ledger/
+app/.next/
+app/node_modules/
+.env*
+!.env.example
