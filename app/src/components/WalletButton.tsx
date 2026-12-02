@@ -18,7 +18,7 @@ function Inner() {
       <button
         onClick={() => disconnect()}
         title="Disconnect"
-        className="rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground hover:border-black/20"
+        className="rounded-full border border-border bg-white px-4 py-2.5 font-mono text-xs text-foreground hover:border-black/20"
       >
         {short(connected.account.address)}
       </button>
@@ -26,11 +26,11 @@ function Inner() {
   }
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground hover:bg-black">
+      <button onClick={() => setOpen((o) => !o)} className="btn-olive rounded-full px-5 py-2.5 text-sm font-bold tracking-[-0.02em] text-primary-foreground">
         Connect wallet
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl border border-border bg-card p-2 shadow-lg">
+        <div className="absolute right-0 z-20 mt-2 w-64 rounded-[1.25rem] border border-border bg-white p-2 shadow-[0_20px_40px_-20px_rgba(72,60,20,0.35)]">
           {wallets.length === 0 && (
             <p className="p-3 text-sm text-muted">
               No Solana wallet found. Install Phantom or Solflare and switch it to devnet.
@@ -56,7 +56,7 @@ function Inner() {
   );
 }
 
-const placeholder = <span className="rounded-full bg-muted-bg px-5 py-2 text-sm text-muted">Wallet…</span>;
+const placeholder = <span className="rounded-full border border-border bg-white px-5 py-2.5 text-sm text-muted">Wallet…</span>;
 
 export function WalletButton() {
   // Wallet state only exists in the browser: render the placeholder until mounted so server and client HTML match.

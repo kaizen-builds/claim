@@ -7,7 +7,7 @@ import { ClaimActions } from "@/components/ClaimActions";
 import { Avatar, DemoTag, StanceBar, StatusPill, VerifiedMark } from "@/components/ClaimCard";
 import { ShareClaim } from "@/components/ShareClaim";
 import { BorderBeam } from "@/components/fx";
-import { Header } from "@/components/Header";
+import { Footer, Header } from "@/components/Header";
 import { chainNow, getClaim, getProfile } from "@/lib/server/chain";
 import { resolveXProfile } from "@/lib/server/xProfile";
 import { explorerAddress, fmtUsdc } from "@/lib/solana";
@@ -37,19 +37,19 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
         </Link>
         <StatusPill phase={phase} />
       </div>
-      <blockquote className="mt-5 text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] text-foreground sm:text-[2.6rem]">“{claim.text}”</blockquote>
+      <blockquote className="display mt-6 text-[2.2rem] text-foreground sm:text-[3.2rem]"><span className="font-serif italic text-gold">“</span>{claim.text}<span className="font-serif italic text-gold">”</span></blockquote>
       <div className="mt-4 flex flex-wrap gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted-bg px-3 py-1 text-xs text-foreground">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1.5 font-mono text-[11px] text-foreground">
           <span className="h-1.5 w-1.5 rounded-full bg-yes" />
           {fmtUsdc(claim.stake)} dUSDC
         </span>
         {claim.faders > 0 && (
-          <span className="inline-flex items-center rounded-full bg-muted-bg px-3 py-1 text-xs text-foreground">
+          <span className="inline-flex items-center rounded-full border border-border bg-white px-3 py-1.5 font-mono text-[11px] text-foreground">
             {claim.faders} faded
           </span>
         )}
         {claim.price && (
-          <span className="inline-flex items-center rounded-full bg-muted-bg px-3 py-1 text-xs text-foreground">Pyth {claim.price.pair}</span>
+          <span className="inline-flex items-center rounded-full border border-border bg-white px-3 py-1.5 font-mono text-[11px] text-foreground">Pyth {claim.price.pair}</span>
         )}
       </div>
       {claim.postUrl && (
@@ -60,10 +60,10 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
 
       <StanceBar claim={claim} phase={phase} now={now} large />
 
-      <dl className="glass relative mt-8 grid grid-cols-2 gap-6 overflow-hidden rounded-3xl p-6 text-sm">
+      <dl className="panel relative mt-10 grid grid-cols-2 gap-x-6 gap-y-7 overflow-hidden rounded-[1.75rem] p-6 text-[15px] sm:p-8">
         {(phase === "backed" || phase === "waiting") && <BorderBeam size={160} duration={10} />}
         <div>
-          <dt className="text-muted">Settled by</dt>
+          <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-fg">Settled by</dt>
           <dd className="mt-1 text-foreground">
             {claim.price ? (
               <>Pyth {claim.price.pair}, automatically. Must be {claim.price.above ? "above" : "below"} <span className="font-mono">${claim.price.threshold}</span> at the deadline.</>
@@ -71,22 +71,22 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
           </dd>
         </div>
         <div>
-          <dt className="text-muted">Deadline</dt>
+          <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-fg">Deadline</dt>
           <dd className="mt-1 text-foreground">{new Date(((phase === "waiting" || phase === "lapsed") ? claim.backBy : claim.resolvesAt) * 1000).toUTCString().replace("GMT", "UTC")}</dd>
         </div>
         <div>
-          <dt className="text-muted">Author&apos;s stake</dt>
+          <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-fg">Author&apos;s stake</dt>
           <dd className="mt-1 font-mono text-foreground">{fmtUsdc(claim.stake)} dUSDC</dd>
         </div>
         <div>
-          <dt className="text-muted">Faded</dt>
+          <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-fg">Faded</dt>
           <dd className="mt-1 font-mono text-foreground">
             {fmtUsdc(claim.fadeTotal)} dUSDC · {claim.faders} {claim.faders === 1 ? "person" : "people"}
           </dd>
         </div>
         {claim.price?.settledPrice && (
           <div className="col-span-2">
-            <dt className="text-muted">Pyth price at the deadline</dt>
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-fg">Pyth price at the deadline</dt>
             <dd className="mt-1 text-foreground">
               <span className="font-mono">${claim.price.settledPrice}</span>, published {new Date(claim.price.publishTime * 1000).toUTCString().replace("GMT", "UTC")}.{" "}
               <a className="underline" href={explorerAddress(claim.evidence.replace(/^pyth:/, ""))} target="_blank">Price account</a>
@@ -95,7 +95,7 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
         )}
         {claim.evidence && !claim.price && (
           <div className="col-span-2">
-            <dt className="text-muted">Evidence</dt>
+            <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-gold-fg">Evidence</dt>
             <dd className="mt-1 break-all text-foreground">
               <a className="underline" href={claim.evidence} target="_blank">{claim.evidence}</a>
             </dd>
@@ -104,7 +104,7 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
       </dl>
 
       {(phase === "unbacked" || phase === "lapsed") && (
-        <p className="mt-8 rounded-3xl bg-no-bg p-6 text-no-fg">
+        <p className="mt-8 rounded-[1.5rem] bg-no-bg p-6 text-no-fg">
           @{claim.handle} had 24 hours to lock {fmtUsdc(claim.stake)} dUSDC behind this and didn&apos;t.
           {phase === "unbacked" ? " That's now permanent on their record." : " Anyone can stamp it on their record now."}
         </p>
@@ -141,12 +141,13 @@ export default function ClaimPage({ params }: PageProps<"/c/[id]">) {
   return (
     <>
       <Header />
-      <main className="relative mx-auto w-full max-w-2xl flex-1 px-5 py-10">
+      <main className="relative mx-auto w-full max-w-2xl flex-1 px-5 pb-24 pt-28 sm:pt-32">
         <Link href="/" className="text-sm text-muted hover:text-foreground">← All claims</Link>
         <Suspense fallback={<p className="mt-10 text-muted">Reading the chain…</p>}>
           <ClaimBody params={params} />
         </Suspense>
       </main>
+      <Footer />
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-/** Royal blue share banner, used on settled claims only. */
+/** Share banner, used on settled claims only. */
 export function ShareClaim({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   async function share() {
@@ -27,7 +27,7 @@ export function ShareClaim({ text }: { text: string }) {
     <button
       type="button"
       onClick={share}
-      className="mt-8 flex w-full items-center justify-between gap-4 rounded-2xl bg-share px-5 py-4 text-left text-white transition hover:brightness-110"
+      className="mt-8 flex w-full items-center justify-between gap-4 rounded-[1.25rem] bg-inverse px-6 py-5 text-left text-white transition hover:brightness-110"
     >
       <span>
         <span className="block text-base font-bold">{copied ? "Link copied" : "Share the receipt"}</span>

@@ -158,7 +158,7 @@ export function NewClaimForm() {
           <button
             onClick={makeDraft}
             disabled={drafting || input.trim().length < 8 || (needText && pasted.trim().length < 8)}
-            className="rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-black disabled:opacity-40"
+            className="rounded-full btn-olive px-6 py-3.5 text-[15px] font-bold tracking-[-0.02em] text-primary-foreground disabled:opacity-40"
           >
             {drafting ? "Reading the post…" : draft ? "Draft again" : "Draft the claim"}
           </button>
@@ -207,7 +207,7 @@ export function NewClaimForm() {
             <span className={label}>How it settles</span>
             <div className="mt-2 inline-flex rounded-full border border-border p-1 text-sm">
               {(["price", "other"] as const).map((k) => (
-                <button key={k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 ${kind === k ? "bg-primary font-bold text-primary-foreground" : "text-muted"}`}>
+                <button key={k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 ${kind === k ? "btn-olive font-bold text-primary-foreground" : "text-muted"}`}>
                   {k === "price" ? "Pyth price" : "Named source"}
                 </button>
               ))}
@@ -269,7 +269,7 @@ export function NewClaimForm() {
           <button
             disabled={!signer || problems.length > 0 || busy !== null}
             onClick={submit}
-            className="w-full rounded-full bg-primary py-4 text-base font-bold text-primary-foreground hover:bg-black disabled:opacity-40"
+            className="w-full rounded-full btn-olive py-4 text-base font-bold tracking-[-0.02em] text-primary-foreground disabled:opacity-40"
           >
             {!signer ? "Connect a wallet to put it on the record" : busy ? "Confirm in your wallet…" : `Put @${h || "them"} on the clock`}
           </button>

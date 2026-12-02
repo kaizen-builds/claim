@@ -1,14 +1,10 @@
-<html><head><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"></head>
-<body style="margin:0;width:1500px;height:500px;background:#FFFFFF;font-family:Nunito,sans-serif;color:#09090B;overflow:hidden;position:relative">
-  <div style="position:absolute;left:100px;top:0;bottom:0;display:flex;align-items:center;gap:36px">
-    <svg width="180" height="180" viewBox="0 0 64 64" fill="none">
-      <path d="M40.713,17.445 A19.000,19.000 0 1 0 40.713,46.555" stroke="#171717" stroke-width="14" stroke-linecap="round"/>
-      <circle cx="50.7" cy="32" r="6.4" fill="#10B981"/>
-    </svg>
-    <div>
-      <div style="font-size:84px;font-weight:800;letter-spacing:-3.5px;line-height:0.95">Talk is cheap.</div>
-      <div style="font-size:84px;font-weight:800;letter-spacing:-3.5px;line-height:1.05">Make it cost something.</div>
-      <div style="margin-top:18px;font-size:22px;color:#71717A;font-weight:600">Tag @claimonsol under any take · Solana devnet</div>
-    </div>
-  </div>
+<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"> <script>function dots(el,w,h,seeds){const c=document.createElement("canvas");c.width=w*2;c.height=h*2;c.style.cssText=`position:absolute;inset:0;width:${w}px;height:${h}px`;el.appendChild(c);const x=c.getContext("2d");x.scale(2,2);let r=7;for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8){let v=0;for(const [sx,sy,s] of seeds){const d=Math.hypot(i/w-sx,(j/h-sy)*h/w);v=Math.max(v,1-d/s)}r=(r*16807)%2147483647;if(v>0&&r/2147483647<v*0.9){x.fillStyle=r%5?"#F5A623":"#C9B79A";x.globalAlpha=0.35+v*0.6;const z=2+Math.round(v*2);x.fillRect(i,j,z,z)}}}</script></head>
+<body style="margin:0;width:1500px;height:500px;background:#FFF7EC;font-family:'Inter Tight',sans-serif;color:#0B0A07;overflow:hidden;position:relative">
+<div id="d" style="position:absolute;inset:0"></div>
+<script>dots(document.getElementById("d"),1500,500,[[0.94,0.15,0.2],[0.82,0.9,0.16],[0.66,0.05,0.1],[1,0.6,0.14]])</script>
+<div style="position:absolute;left:420px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
+ <div style="font-family:'JetBrains Mono';font-size:17px;letter-spacing:.14em;color:#8A5A06">TAG @CLAIMONSOL UNDER ANY TAKE</div>
+ <div style="font-family:'Instrument Serif';font-size:100px;font-weight:400;letter-spacing:-.02em;line-height:.95;margin-top:18px">Talk is cheap.<br>Put money on the <span style="font-style:italic;color:#4A5A12">take.</span></div>
+ <div style="margin-top:20px;font-size:21px;color:#5F6265">24 hours to back it · settled on Solana · devnet, test money only</div>
+</div>
 </body></html>

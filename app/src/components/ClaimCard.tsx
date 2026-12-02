@@ -7,12 +7,12 @@ import { type ClaimView, type Phase, phaseCopy, phaseOf, stanceOf, timeLeft, win
 
 export function StatusPill({ phase }: { phase: Phase }) {
   const s = phaseCopy[phase];
-  return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-medium ${s.tone}`}>{s.label}</span>;
+  return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[12px] font-medium ${s.tone}`}>{s.label}</span>;
 }
 
 export function DemoTag({ handle }: { handle: string }) {
   if (!isDemoHandle(handle)) return null;
-  return <span className="rounded-md border border-amber-800/25 bg-amber-100 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-amber-900">demo</span>;
+  return <span className="rounded-md border border-gold/45 bg-[#FDF3DF] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-gold-fg">demo</span>;
 }
 
 export function clockLine(c: ClaimView, phase: Phase, now: number) {
@@ -145,7 +145,7 @@ export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: numb
   return (
     <Link
       href={`/c/${claim.id}`}
-      className="glass group relative block overflow-hidden rounded-3xl p-5 transition duration-300 hover:-translate-y-0.5 hover:border-black/20"
+      className="glass group relative block overflow-hidden rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-0.5 hover:border-gold/50"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2 text-sm text-muted">
@@ -154,10 +154,10 @@ export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: numb
         </span>
         <StatusPill phase={phase} />
       </div>
-      <p className={`mt-4 text-lg font-medium leading-snug tracking-tight ${unbacked ? "text-muted line-through decoration-no/50" : "text-foreground"}`}>{claim.text}</p>
+      <p className={`mt-5 font-serif text-[1.6rem] font-normal leading-[1.1] tracking-[-0.01em] ${unbacked ? "text-muted line-through decoration-no/50" : "text-foreground"}`}>{claim.text}</p>
       {claim.price && (
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-sky-800/20 bg-sky-50 px-2 py-0.5 text-[11px] text-sky-900">
-          <span className="h-1 w-1 rounded-full bg-sky-800" /> Settles via Pyth {claim.price.pair}
+        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-[#FDF3DF] px-2.5 py-0.5 font-mono text-[11px] text-gold-fg">
+          <span className="h-1 w-1 rounded-full bg-amber" /> Settles via Pyth {claim.price.pair}
         </span>
       )}
       {!unbacked && <StanceBar claim={claim} phase={phase} now={now} />}

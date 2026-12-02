@@ -94,17 +94,17 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
       <div className="space-y-3">
         {(phase === "waiting" || phase === "backed") && (
           <div className="grid grid-cols-2 gap-3">
-            <div className={`rounded-2xl px-4 py-4 text-center ${"bg-yes-bg text-yes-fg"}`}>
+            <div className={`rounded-[1.25rem] px-4 py-5 text-center ${"bg-yes-bg text-yes-fg"}`}>
               <div className="text-sm font-semibold">{phase === "backed" ? "Backed" : "Back it"}</div>
               <div className="mt-1 font-mono text-xs opacity-80">{fmtUsdc(claim.stake)} dUSDC</div>
             </div>
-            <div className={`rounded-2xl px-4 py-4 text-center ring-1 ${phase === "backed" ? "bg-no-bg text-no-fg" : "bg-muted-bg text-muted"}`}>
+            <div className={`rounded-[1.25rem] px-4 py-5 text-center ${phase === "backed" ? "bg-no-bg text-no-fg" : "bg-muted-bg text-muted"}`}>
               <div className="text-sm font-semibold">Fade it</div>
               <div className="mt-1 font-mono text-xs opacity-80">{phase === "waiting" ? "Opens once they back it" : `Up to ${fmtUsdc(remaining)} open`}</div>
             </div>
           </div>
         )}
-        <p className="rounded-3xl glass p-5 text-center text-sm text-muted">Connect a wallet to back, fade or settle this claim.</p>
+        <p className="rounded-[1.5rem] glass p-5 text-center text-sm text-muted">Connect a wallet to back, fade or settle this claim.</p>
       </div>
     );
   } else if (phase === "waiting") {
@@ -127,14 +127,14 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
         {needFunds(claim.stake)}
       </>
     ) : (
-      <div className="glass rounded-3xl p-6">
+      <div className="glass rounded-[1.5rem] p-6">
         <p className="text-muted">
           Only @{claim.handle} can back this.{" "}
           {profileWallet ? "Their wallet is already linked." : "Are you them? Link this wallet first."}
         </p>
         {!profileWallet && (
           <>
-            <button onClick={link} disabled={linking} className="mt-4 w-full rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground hover:bg-black disabled:opacity-40">
+            <button onClick={link} disabled={linking} className="mt-4 w-full rounded-full btn-olive py-3 text-sm font-bold text-primary-foreground disabled:opacity-40">
               {linking ? "Sign the message in your wallet…" : `I'm @${claim.handle}: link this wallet`}
             </button>
             <p className="mt-2 text-xs text-amber-900">Demo step: there&apos;s no X sign-in yet, so on devnet any unlinked handle can be claimed.</p>
@@ -155,9 +155,9 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
     );
   } else if (phase === "backed") {
     body = isBacker ? (
-      <p className="rounded-3xl bg-yes-bg p-6 text-yes-fg">You backed this. {fmtUsdc(remaining)} dUSDC of your stake is still open to faders.</p>
+      <p className="rounded-[1.5rem] bg-yes-bg p-6 text-yes-fg">You backed this. {fmtUsdc(remaining)} dUSDC of your stake is still open to faders.</p>
     ) : remaining <= 0 ? (
-      <p className="rounded-3xl bg-muted-bg p-6 text-muted">The author&apos;s stake is fully matched. No room left to fade.</p>
+      <p className="rounded-[1.5rem] bg-muted-bg p-6 text-muted">The author&apos;s stake is fully matched. No room left to fade.</p>
     ) : (
       <>
         <div className="flex gap-3">
@@ -196,7 +196,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
   } else if (phase === "settling" && claim.price) {
     body = <SettleWithPyth id={claim.id} pair={claim.price.pair} onDone={() => router.refresh()} />;
   } else if (phase === "settling") {
-    body = <p className="rounded-3xl bg-sky-400/10 ring-1 ring-sky-400/20 p-6 text-sky-900">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
+    body = <p className="rounded-[1.5rem] panel p-6 text-[#353636]">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
   } else if (phase === "right" || phase === "wrong") {
     const authorGets = phase === "right" ? claim.stake + claim.fadeTotal : claim.stake - claim.fadeTotal;
     body = (
@@ -222,13 +222,13 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
                 await getClaimPayoutInstructionAsync({ fader: signer!, claim: claimAddr, faderToken: await myAta(), mint }),
               ]))
             }
-            className={`${btn} bg-primary text-primary-foreground hover:bg-black`}
+            className={`${btn} btn-olive text-primary-foreground`}
           >
             {busy === "payout" ? "Confirm in your wallet…" : phase === "wrong" ? `Collect ${fmtUsdc(position.amount * 2)} dUSDC` : "Close your position (author was right)"}
           </button>
         )}
         {!(isBacker && !claim.authorPaid) && !(position && !position.claimed) && (
-          <p className="rounded-3xl glass p-6 text-center text-muted">Settled. Nothing left for this wallet to collect.</p>
+          <p className="rounded-[1.5rem] glass p-6 text-center text-muted">Settled. Nothing left for this wallet to collect.</p>
         )}
       </div>
     );
@@ -251,7 +251,7 @@ function SettleWithPyth({ id, pair, onDone }: { id: number; pair: string; onDone
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const [msg, setMsg] = useState("");
   return (
-    <div className="space-y-3 rounded-3xl bg-sky-400/10 ring-1 ring-sky-400/20 p-6 text-sky-900">
+    <div className="space-y-3 rounded-[1.5rem] panel p-6 text-[#353636]">
       <p>The deadline has passed. The program reads the Pyth {pair} price and settles it. Anyone can trigger it.</p>
       <button
         disabled={state === "busy"}
@@ -262,7 +262,7 @@ function SettleWithPyth({ id, pair, onDone }: { id: number; pair: string; onDone
           if (r.ok) onDone();
           else { setState("error"); setMsg(j.error ?? "Couldn't settle yet."); }
         }}
-        className={`${btn} bg-primary text-primary-foreground hover:bg-black`}
+        className={`${btn} btn-olive text-primary-foreground`}
       >
         {state === "busy" ? "Reading Pyth…" : "Settle from Pyth"}
       </button>

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ClaimCard } from "@/components/ClaimCard";
+import { Reveal } from "@/components/motion";
 import { type ClaimView, phaseOf } from "@/lib/view";
 import type { XProfile } from "@/lib/xProfile";
 
@@ -37,7 +38,7 @@ export function RecordFeed({ claims, now, profiles = {} }: { claims: ClaimView[]
 
   return (
     <>
-      <div className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {FILTERS.map((f) => {
           const on = filter === f.id;
           const n = claims.filter((c) => matches(c, now, f.id)).length;
@@ -46,14 +47,14 @@ export function RecordFeed({ claims, now, profiles = {} }: { claims: ClaimView[]
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold tracking-[-0.02em] transition ${
                 on
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted-bg text-muted hover:text-foreground"
+                  ? "btn-olive text-primary-foreground"
+                  : "border border-border bg-white text-muted hover:text-foreground"
               }`}
             >
               {f.label}
-              <span className={`ml-1.5 text-[11px] ${on ? "text-white/70" : "text-muted"}`}>{n}</span>
+              <span className={`ml-1.5 font-mono text-[11px] ${on ? "text-white/70" : "text-muted"}`}>{n}</span>
             </button>
           );
         })}
@@ -61,11 +62,11 @@ export function RecordFeed({ claims, now, profiles = {} }: { claims: ClaimView[]
       {shown.length === 0 ? (
         <p className="mt-6 text-muted">Nothing in this slice of the record yet.</p>
       ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((c, i) => (
-            <div key={c.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
+            <Reveal key={c.id} delay={(i % 3) * 90}>
               <ClaimCard claim={c} now={now} profile={profiles[c.handle]} />
-            </div>
+            </Reveal>
           ))}
         </div>
       )}

@@ -1,35 +1,49 @@
 @import "tailwindcss";
 
+/* Warm paper, ink type, olive actions, amber detail. */
 :root {
   --background: #FFFFFF;
-  --foreground: #09090B;
-  --primary: #171717;
+  --cream: #FFF7EC;
+  --tan: #EFE2CC;
+  --foreground: #0B0A07;
+  --primary: #4A5A12;
+  --primary-hover: #3B4C0D;
   --primary-foreground: #FFFFFF;
   --card: #FFFFFF;
-  --muted: #71717A;
-  --muted-bg: #F4F4F5;
-  --border: #E5E5E5;
-  --yes: #10B981;
-  --yes-bg: #D1FAE5;
-  --yes-fg: #065F46;
-  --no: #F43F5E;
-  --no-bg: #FFE4E6;
-  --no-fg: #9F1239;
-  --share: #2563EB;
-  --inverse: #171717;
-  --inverse-fg: #FFFFFF;
-  --radius: 1rem;
+  --sand: #F7EFE2;
+  --muted: #5F6265;
+  --muted-bg: #F3ECE1;
+  --border: #EADFD3;
+  --gold: #DAA038;
+  --gold-fg: #8A5A06;
+  --amber: #F5A623;
+  --yes: #5A7015;
+  --yes-bg: #E8F2D1;
+  --yes-fg: #3E4F0E;
+  --no: #C2543A;
+  --no-bg: #FBE6DD;
+  --no-fg: #96361F;
+  --share: #0B0A07;
+  --inverse: #1A1A12;
+  --inverse-fg: #FEF8F0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-card: var(--card);
+  --color-sand: var(--sand);
+  --color-cream: var(--cream);
+  --color-tan: var(--tan);
   --color-muted: var(--muted);
   --color-muted-bg: var(--muted-bg);
   --color-border: var(--border);
+  --color-gold: var(--gold);
+  --color-gold-fg: var(--gold-fg);
+  --color-amber: var(--amber);
   --color-yes: var(--yes);
   --color-yes-bg: var(--yes-bg);
   --color-yes-fg: var(--yes-fg);
@@ -39,67 +53,84 @@
   --color-share: var(--share);
   --color-inverse: var(--inverse);
   --color-inverse-fg: var(--inverse-fg);
-  --font-sans: var(--font-nunito);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter-tight);
+  --font-serif: var(--font-instrument);
+  --font-mono: var(--font-jetbrains);
   --animate-marquee: marquee var(--duration, 40s) linear infinite;
   --animate-shine: shine 5s linear infinite;
-  --animate-spotlight: spotlight 2s ease 0.4s 1 forwards;
   --animate-beam: beam var(--beam-duration, 8s) linear infinite;
-  --animate-aurora: aurora 18s ease-in-out infinite alternate;
-  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
 }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - var(--gap, 1rem) / 2)); } }
 @keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes spotlight { from { opacity: 0; transform: translate(-72%, -62%) scale(0.5); } to { opacity: 1; transform: translate(-50%, -40%) scale(1); } }
 @keyframes beam { to { offset-distance: 100%; } }
-@keyframes aurora { 0% { transform: translate3d(-10%, -5%, 0) rotate(0deg); } 100% { transform: translate3d(10%, 5%, 0) rotate(12deg); } }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes thud { 0% { transform: rotate(-2deg) scale(1); } 35% { transform: rotate(-2deg) scale(0.975) translateY(4px); } 100% { transform: rotate(-2deg) scale(1); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-nunito), "Nunito", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.006em;
 }
 
 ::selection { background: var(--yes-bg); color: var(--yes-fg); }
 
-/* White card, soft border, almost no shadow, generous radius */
+/* White card on paper: hairline warm border, no heavy shadow. */
 .glass {
   background: var(--card);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 12px 32px -24px rgba(72, 60, 20, 0.25);
 }
 
-.bg-grid {
-  background-image: linear-gradient(rgba(9, 9, 11, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(9, 9, 11, 0.045) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 35%, transparent 100%);
+/* Sand panel with a faint drafting grid. */
+.panel {
+  background-color: var(--sand);
+  background-image: linear-gradient(rgba(138, 90, 6, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(138, 90, 6, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
+
+.btn-olive {
+  background: linear-gradient(180deg, #5C6F1A 0%, #4A5A12 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 16px -8px rgba(72, 92, 17, 0.55);
+}
+.btn-olive:hover { background: linear-gradient(180deg, #4F6413 0%, #3B4C0D 100%); }
 
 .field {
   margin-top: 0.5rem;
   width: 100%;
   border-radius: 1rem;
   border: 1px solid var(--border);
-  background: var(--background);
-  padding: 0.8rem 1rem;
+  background: #FFFFFF;
+  padding: 0.85rem 1rem;
   font-size: 1rem;
   color: var(--foreground);
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(23, 23, 23, 0.08); }
-.field::placeholder { color: var(--muted); }
-select.field option { background: var(--background); color: var(--foreground); }
+.field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(72, 92, 17, 0.12); }
+.field::placeholder { color: #8C8A84; }
+select.field option { background: #FFFFFF; color: var(--foreground); }
 input[type="datetime-local"].field { color-scheme: light; }
 
 .eyebrow {
-  font-size: 0.8125rem;
-  font-weight: 590;
+  font-size: 0.9375rem;
+  font-weight: 500;
   letter-spacing: -0.01em;
-  color: var(--muted);
+  color: var(--gold-fg);
 }
+
+.display {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 0.98;
+}
+.display em, .display .accent { font-style: italic; color: var(--primary); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
