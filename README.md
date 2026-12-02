@@ -117,10 +117,10 @@ fade, and the unmatched part of the stake goes back to the author.
 
 ## Look
 
-Dark, fast and mobile-first. Geist type, one lime accent (`#C8FF3D`), glass cards.
+Warm cream (`#F4EEDD`) with near-black ink (`#161412`) and a forest-green accent (`#1B5E2F`, WCAG AA on cream). Geist type, frosted cream cards, mobile-first. Lime (`#C8FF3D`) is used only as a solid fill behind ink text, on buttons and status dots, where it stays readable.
 
-- **Mark:** a speech bubble with a check in it. Someone said it, and the chain settled it. Files are in `brand/logo/` (SVG and PNG, plus a sheet with the variants we tried).
-- **Motion:** a spotlight and grid on the hero, gradient and shiny text, a marquee of live takes, number tickers on the stats, a bento "How it works", and a moving border beam on live claims. All of it is CSS-first and turns off under `prefers-reduced-motion`.
+- **Mark:** a notary seal with a custom C — a take, stamped on the record. Alternatives (a perforated ticket, a slab-terminal monogram, two interlocking clasps) are on the sheet in `brand/logo/`. SVG and PNG are in the same folder.
+- **Motion:** a gold spotlight and grid on the hero, gradient and shiny text, a marquee of live takes, number tickers on the stats, a bento "How it works", and a moving border beam on live claims. All of it is CSS-first and turns off under `prefers-reduced-motion`.
 - **Credits:** these patterns are adapted from free, MIT-licensed components by Magic UI, Aceternity UI and React Bits. They're rewritten as small local components in `app/src/components/fx.tsx` and `NumberTicker.tsx`.
 - **Screenshots:** `shots/` has desktop and mobile shots of the home, claim, create and profile pages, plus the share card.
 

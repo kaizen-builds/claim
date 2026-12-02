@@ -25,8 +25,8 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
           <h1 className="flex items-center gap-2 truncate text-3xl font-semibold tracking-tight sm:text-4xl">
             @{handle} <DemoTag handle={handle} />
           </h1>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-stone-500">
-            <span className={`h-1.5 w-1.5 rounded-full ${profile?.wallet ? "bg-[#c8ff3d]" : "bg-stone-600"}`} />
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-[#161412]0">
+            <span className={`h-1.5 w-1.5 rounded-full ${profile?.wallet ? "bg-[#C8FF3D]" : "bg-stone-600"}`} />
             {profile?.wallet ? "Wallet linked" : "No wallet linked yet"}
           </p>
         </div>
@@ -34,8 +34,8 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="glass rounded-3xl p-5">
-            <NumberTicker value={s.value} className={`text-3xl font-semibold ${s.warn && s.value > 0 ? "text-rose-400" : "text-white"}`} />
-            <div className="mt-1 text-sm text-stone-500">{s.label}</div>
+            <NumberTicker value={s.value} className={`text-3xl font-semibold ${s.warn && s.value > 0 ? "text-rose-800" : "text-[#161412]"}`} />
+            <div className="mt-1 text-sm text-[#161412]0">{s.label}</div>
           </div>
         ))}
       </div>
@@ -45,7 +45,7 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
           <ClaimCard key={c.id} claim={c} now={now} />
         ))}
       </div>
-      {claims.length === 0 && <p className="mt-10 text-stone-500">No claims about @{handle} yet.</p>}
+      {claims.length === 0 && <p className="mt-10 text-[#161412]0">No claims about @{handle} yet.</p>}
     </>
   );
 }
@@ -55,8 +55,8 @@ export default function ProfilePage({ params }: PageProps<"/u/[handle]">) {
     <>
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
-        <Link href="/" className="text-sm text-stone-500 hover:text-white">← All claims</Link>
-        <Suspense fallback={<p className="mt-10 text-stone-400">Reading the chain…</p>}>
+        <Link href="/" className="text-sm text-[#161412]0 hover:text-[#161412]">← All claims</Link>
+        <Suspense fallback={<p className="mt-10 text-[#5C564E]">Reading the chain…</p>}>
           <ProfileBody params={params} />
         </Suspense>
       </main>

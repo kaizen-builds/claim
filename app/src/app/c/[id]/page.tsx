@@ -24,14 +24,14 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <div className="mt-8 flex items-center justify-between gap-3">
-        <Link href={`/u/${claim.handle}`} className="flex items-center gap-2 text-stone-500 hover:text-white">
+        <Link href={`/u/${claim.handle}`} className="flex items-center gap-2 text-[#161412]0 hover:text-[#161412]">
           <Avatar handle={claim.handle} size={30} /> @{claim.handle} said <DemoTag handle={claim.handle} />
         </Link>
         <StatusPill phase={phase} />
       </div>
-      <blockquote className="mt-5 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:text-[2.6rem]">“{claim.text}”</blockquote>
+      <blockquote className="mt-5 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-[#161412] sm:text-[2.6rem]">“{claim.text}”</blockquote>
       {claim.postUrl && (
-        <a href={claim.postUrl} target="_blank" className="mt-3 inline-block text-sm text-stone-500 underline">
+        <a href={claim.postUrl} target="_blank" className="mt-3 inline-block text-sm text-[#161412]0 underline">
           Original post
         </a>
       )}
@@ -39,31 +39,31 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
       <dl className="glass relative mt-10 grid grid-cols-2 gap-6 overflow-hidden rounded-3xl p-6 text-sm">
         {(phase === "backed" || phase === "waiting") && <BorderBeam size={160} duration={10} />}
         <div>
-          <dt className="text-stone-500">Settled by</dt>
-          <dd className="mt-1 text-white">
+          <dt className="text-[#161412]0">Settled by</dt>
+          <dd className="mt-1 text-[#161412]">
             {claim.price ? (
               <>Pyth {claim.price.pair}, automatically. Must be {claim.price.above ? "above" : "below"} <span className="font-mono">${claim.price.threshold}</span> at the deadline.</>
             ) : claim.source}
           </dd>
         </div>
         <div>
-          <dt className="text-stone-500">Clock</dt>
-          <dd className="mt-1 text-white">{clockLine(claim, phase, now)}</dd>
+          <dt className="text-[#161412]0">Clock</dt>
+          <dd className="mt-1 text-[#161412]">{clockLine(claim, phase, now)}</dd>
         </div>
         <div>
-          <dt className="text-stone-500">Author&apos;s stake</dt>
-          <dd className="mt-1 font-mono text-white">{fmtUsdc(claim.stake)} dUSDC</dd>
+          <dt className="text-[#161412]0">Author&apos;s stake</dt>
+          <dd className="mt-1 font-mono text-[#161412]">{fmtUsdc(claim.stake)} dUSDC</dd>
         </div>
         <div>
-          <dt className="text-stone-500">Faded</dt>
-          <dd className="mt-1 font-mono text-white">
+          <dt className="text-[#161412]0">Faded</dt>
+          <dd className="mt-1 font-mono text-[#161412]">
             {fmtUsdc(claim.fadeTotal)} dUSDC · {claim.faders} {claim.faders === 1 ? "person" : "people"}
           </dd>
         </div>
         {claim.price?.settledPrice && (
           <div className="col-span-2">
-            <dt className="text-stone-500">Pyth price at the deadline</dt>
-            <dd className="mt-1 text-white">
+            <dt className="text-[#161412]0">Pyth price at the deadline</dt>
+            <dd className="mt-1 text-[#161412]">
               <span className="font-mono">${claim.price.settledPrice}</span>, published {new Date(claim.price.publishTime * 1000).toUTCString().replace("GMT", "UTC")}.{" "}
               <a className="underline" href={explorerAddress(claim.evidence.replace(/^pyth:/, ""))} target="_blank">Price account</a>
             </dd>
@@ -71,8 +71,8 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
         )}
         {claim.evidence && !claim.price && (
           <div className="col-span-2">
-            <dt className="text-stone-500">Evidence</dt>
-            <dd className="mt-1 break-all text-white">
+            <dt className="text-[#161412]0">Evidence</dt>
+            <dd className="mt-1 break-all text-[#161412]">
               <a className="underline" href={claim.evidence} target="_blank">{claim.evidence}</a>
             </dd>
           </div>
@@ -81,14 +81,14 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
 
       {(phase === "backed" || phase === "settling") && (
         <div className="mt-8">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#c8ff3d] to-[#5eead4]" style={{ width: `${pct}%` }} />
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#161412]/8">
+            <div className="h-full rounded-full bg-gradient-to-r from-[#1B5E2F] to-[#C4A35A]" style={{ width: `${pct}%` }} />
           </div>
-          <p className="mt-2 text-sm text-stone-500">{pct}% of the stake has been faded.</p>
+          <p className="mt-2 text-sm text-[#161412]0">{pct}% of the stake has been faded.</p>
         </div>
       )}
       {(phase === "unbacked" || phase === "lapsed") && (
-        <p className="mt-8 rounded-3xl bg-rose-500/10 ring-1 ring-rose-500/20 p-6 text-rose-200">
+        <p className="mt-8 rounded-3xl bg-rose-500/10 ring-1 ring-rose-500/20 p-6 text-rose-800">
           @{claim.handle} had 24 hours to lock {fmtUsdc(claim.stake)} dUSDC behind this and didn&apos;t.
           {phase === "unbacked" ? " That's now permanent on their record." : " Anyone can stamp it on their record now."}
         </p>
@@ -96,7 +96,7 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
 
       <ClaimActions claim={claim} phase={phase} profileWallet={profile?.wallet ?? null} />
 
-      <p className="mt-10 text-center text-xs text-stone-400">
+      <p className="mt-10 text-center text-xs text-[#5C564E]">
         <a className="underline" href={explorerAddress(claim.address)} target="_blank">Claim #{claim.id} on Solana Explorer</a>
       </p>
     </>
@@ -122,9 +122,9 @@ export default function ClaimPage({ params }: PageProps<"/c/[id]">) {
     <>
       <Header />
       <main className="relative mx-auto w-full max-w-2xl flex-1 px-5 py-10">
-        <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-[#c8ff3d]/[0.07] blur-[100px]" />
-        <Link href="/" className="text-sm text-stone-500 hover:text-white">← All claims</Link>
-        <Suspense fallback={<p className="mt-10 text-stone-400">Reading the chain…</p>}>
+        <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-[#1B5E2F]/[0.08] blur-[100px]" />
+        <Link href="/" className="text-sm text-[#161412]0 hover:text-[#161412]">← All claims</Link>
+        <Suspense fallback={<p className="mt-10 text-[#5C564E]">Reading the chain…</p>}>
           <ClaimBody params={params} />
         </Suspense>
       </main>

@@ -40,11 +40,11 @@ async function Stats() {
     { v: unbacked, l: "wouldn't back it" },
   ];
   return (
-    <div className="mx-auto mt-14 grid max-w-xl grid-cols-3 divide-x divide-white/[0.06] rounded-2xl border border-white/[0.06] bg-white/[0.02]">
+    <div className="mx-auto mt-14 grid max-w-xl grid-cols-3 divide-x divide-[#161412]/10 rounded-2xl border border-[#161412]/10 bg-white/40">
       {items.map((s) => (
         <div key={s.l} className="px-3 py-4 text-center">
-          <NumberTicker value={s.v} className="text-2xl font-semibold text-white sm:text-3xl" />
-          <div className="mt-1 text-[11px] text-stone-500 sm:text-xs">{s.l}</div>
+          <NumberTicker value={s.v} className="text-2xl font-semibold text-[#161412] sm:text-3xl" />
+          <div className="mt-1 text-[11px] text-[#161412]0 sm:text-xs">{s.l}</div>
         </div>
       ))}
     </div>
@@ -54,12 +54,12 @@ async function Stats() {
 async function Feed() {
   await connection();
   const [raw, now] = await Promise.all([listClaims().catch(() => null), chainNow()]);
-  if (!raw) return <p className="mt-8 text-stone-500">Couldn&apos;t reach the network right now. Try again in a moment.</p>;
+  if (!raw) return <p className="mt-8 text-[#161412]0">Couldn&apos;t reach the network right now. Try again in a moment.</p>;
   const claims = dedupeDemo(raw);
   if (claims.length === 0)
     return (
-      <p className="mt-8 text-stone-500">
-        Nothing on the record yet. <Link className="text-[#c8ff3d] underline" href="/new">Quote the first take.</Link>
+      <p className="mt-8 text-[#161412]0">
+        Nothing on the record yet. <Link className="text-[#1B5E2F] underline" href="/new">Quote the first take.</Link>
       </p>
     );
   return (
@@ -69,7 +69,7 @@ async function Feed() {
           {claims.slice(0, 8).map((c) => (
             <div key={c.id} className="glass flex w-72 shrink-0 items-center gap-3 rounded-2xl px-4 py-3">
               <Avatar handle={c.handle} size={28} />
-              <p className="line-clamp-2 text-sm text-stone-300">“{c.text}”</p>
+              <p className="line-clamp-2 text-sm text-[#5C564E]">“{c.text}”</p>
             </div>
           ))}
         </Marquee>
@@ -77,7 +77,7 @@ async function Feed() {
       <section id="feed" className="mx-auto w-full max-w-5xl px-5 pt-20">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">On the record</h2>
-          <Link href="/new" className="text-sm text-[#c8ff3d] hover:underline">Add one →</Link>
+          <Link href="/new" className="text-sm text-[#1B5E2F] hover:underline">Add one →</Link>
         </div>
         {claims.some((c) => isDemoHandle(c.handle)) && <div className="mt-5"><DemoBanner /></div>}
         <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -100,10 +100,10 @@ export default function Home() {
         <section className="relative overflow-hidden px-5 pb-6 pt-16 sm:pt-24">
           <div className="bg-grid absolute inset-0" />
           <Spotlight />
-          <div className="pointer-events-none absolute left-1/2 top-24 h-64 w-64 -translate-x-1/2 rounded-full bg-[#c8ff3d]/10 blur-[100px]" />
+          <div className="pointer-events-none absolute left-1/2 top-24 h-64 w-64 -translate-x-1/2 rounded-full bg-[#1B5E2F]/10 blur-[100px]" />
           <div className="relative mx-auto max-w-3xl text-center">
-            <a href={BOT_URL} target="_blank" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#c8ff3d] shadow-[0_0_8px_#c8ff3d]" />
+            <a href={BOT_URL} target="_blank" className="inline-flex items-center gap-2 rounded-full border border-[#161412]/10 bg-white/50 px-3.5 py-1.5 text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF3D] ring-1 ring-[#161412]/25" />
               <ShinyText>Tag @{BOT_HANDLE} under any take</ShinyText>
             </a>
             <h1 className="mt-6 text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-7xl">
@@ -111,7 +111,7 @@ export default function Home() {
               <br />
               <GradientText>Make it cost something.</GradientText>
             </h1>
-            <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-stone-400 sm:text-lg">
+            <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-[#5C564E] sm:text-lg">
               Someone&apos;s sure on the timeline. Put their take on the record. They get 24 hours to stake money on it, or it
               stays on their profile that they wouldn&apos;t.
             </p>
@@ -120,12 +120,12 @@ export default function Home() {
               <a href="#feed" className={btnGhost}>See the record</a>
             </div>
           </div>
-          <Suspense fallback={<div className="mx-auto mt-14 h-[86px] max-w-xl rounded-2xl border border-white/[0.06]" />}>
+          <Suspense fallback={<div className="mx-auto mt-14 h-[86px] max-w-xl rounded-2xl border border-[#161412]/10" />}>
             <Stats />
           </Suspense>
         </section>
 
-        <Suspense fallback={<p className="mx-auto mt-10 max-w-5xl px-5 text-stone-500">Reading the chain…</p>}>
+        <Suspense fallback={<p className="mx-auto mt-10 max-w-5xl px-5 text-[#161412]0">Reading the chain…</p>}>
           <Feed />
         </Suspense>
 
@@ -135,16 +135,16 @@ export default function Home() {
             {bento.map((b, i) => (
               <div key={b.k} className={`glass relative overflow-hidden rounded-3xl p-6 ${b.span}`}>
                 {i === 3 && <BorderBeam size={140} duration={9} />}
-                <div className="font-mono text-xs text-[#c8ff3d]">{b.k}</div>
+                <div className="font-mono text-xs text-[#1B5E2F]">{b.k}</div>
                 <h3 className="mt-6 text-lg font-semibold tracking-tight">{b.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-400">{b.body}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#5C564E]">{b.body}</p>
               </div>
             ))}
           </div>
         </section>
       </main>
-      <footer className="border-t border-white/[0.06]">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-5 py-8 text-xs text-stone-500 sm:flex-row sm:justify-between">
+      <footer className="border-t border-[#161412]/10">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-5 py-8 text-xs text-[#161412]0 sm:flex-row sm:justify-between">
           <span>Stakes are escrowed by the Claim program on Solana, not by us.</span>
           <span>Test money only · {CLUSTER}</span>
         </div>

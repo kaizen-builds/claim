@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #07080a;
-  --foreground: #f5f5f4;
-  --accent: #c8ff3d;
+  --background: #F4EEDD;
+  --foreground: #161412;
+  --accent: #1B5E2F;
+  --card: #FBF7EE;
+  --muted: #5C564E;
+  --lime: #C8FF3D;
 }
 
 @theme inline {
@@ -33,18 +36,19 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-::selection { background: var(--accent); color: #07080a; }
+::selection { background: var(--lime); color: #161412; }
 
-/* Glass card */
+/* Frosted cream card */
 .glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 251, 242, 0.88), rgba(251, 247, 238, 0.7));
+  border: 1px solid rgba(22, 20, 18, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 10px 28px -18px rgba(22, 20, 18, 0.28);
   backdrop-filter: blur(12px);
 }
 
 /* Grid + fade, used behind heroes */
 .bg-grid {
-  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(22, 20, 18, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 20, 18, 0.07) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 40%, transparent 100%);
 }
@@ -53,18 +57,18 @@ body {
   margin-top: 0.5rem;
   width: 100%;
   border-radius: 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(22, 20, 18, 0.12);
+  background: #FFFBF2;
   padding: 0.8rem 1rem;
   font-size: 1rem;
   color: var(--foreground);
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.field:focus { border-color: rgba(200, 255, 61, 0.6); box-shadow: 0 0 0 4px rgba(200, 255, 61, 0.08); }
-.field::placeholder { color: #57534e; }
-select.field option { background: #111; }
-input[type="datetime-local"].field { color-scheme: dark; }
+.field:focus { border-color: #1B5E2F; box-shadow: 0 0 0 4px rgba(27, 94, 47, 0.14); }
+.field::placeholder { color: #5C564E; }
+select.field option { background: #FBF7EE; color: #161412; }
+input[type="datetime-local"].field { color-scheme: light; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

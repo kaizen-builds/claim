@@ -5,19 +5,23 @@ import { CLUSTER, fmtUsdc, isDemoHandle } from "@/lib/solana";
 import { phaseOf, type Phase } from "@/lib/view";
 
 const stamp: Record<Phase, { text: string; color: string } | null> = {
-  waiting: { text: "24H TO BACK IT", color: "#fbbf24" },
-  lapsed: { text: "WOULDN'T BACK IT", color: "#fb7185" },
-  unbacked: { text: "WOULDN'T BACK IT", color: "#fb7185" },
-  backed: { text: "BACKED", color: "#c8ff3d" },
-  settling: { text: "AWAITING RESULT", color: "#7dd3fc" },
-  right: { text: "BACKED AND RIGHT", color: "#6ee7b7" },
-  wrong: { text: "BACKED AND WRONG", color: "#d6d3d1" },
+  waiting: { text: "24H TO BACK IT", color: "#92400E" },
+  lapsed: { text: "WOULDN'T BACK IT", color: "#9F1239" },
+  unbacked: { text: "WOULDN'T BACK IT", color: "#9F1239" },
+  backed: { text: "BACKED", color: "#1B5E2F" },
+  settling: { text: "AWAITING RESULT", color: "#075985" },
+  right: { text: "BACKED AND RIGHT", color: "#065F46" },
+  wrong: { text: "BACKED AND WRONG", color: "#4A453E" },
 };
+
+const SEAL = "M32.000,5.500 A8.150,8.150 0 0 1 45.250,9.050 A8.150,8.150 0 0 1 54.950,18.750 A8.150,8.150 0 0 1 58.500,32.000 A8.150,8.150 0 0 1 54.950,45.250 A8.150,8.150 0 0 1 45.250,54.950 A8.150,8.150 0 0 1 32.000,58.500 A8.150,8.150 0 0 1 18.750,54.950 A8.150,8.150 0 0 1 9.050,45.250 A8.150,8.150 0 0 1 5.500,32.000 A8.150,8.150 0 0 1 9.050,18.750 A8.150,8.150 0 0 1 18.750,9.050 A8.150,8.150 0 0 1 32.000,5.500 Z";
+const CPATH = "M40.485,21.888 A13.200,13.200 0 1 1 40.485,42.112 L36.242,37.056 A6.600,6.600 0 1 0 36.242,26.944 Z";
 
 const MARK = (size: number) => (
   <svg width={size} height={size} viewBox="0 0 64 64" fill="none">
-    <path d="M14 6h36a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H28l-12 10v-10h-2A10 10 0 0 1 4 40V16A10 10 0 0 1 14 6Z" fill="#C8FF3D" />
-    <path d="m19 28 8 8 17-17" stroke="#07080A" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={SEAL} fill="#1B5E2F" />
+    <circle cx="32" cy="32" r="18.2" stroke="#F4EEDD" strokeWidth="1.7" />
+    <path d={CPATH} fill="#F4EEDD" />
   </svg>
 );
 
@@ -34,21 +38,21 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
   const dim = phase === "unbacked" || phase === "lapsed";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#07080a", backgroundImage: "radial-gradient(circle at 18% 0%, rgba(200,255,61,0.18), transparent 45%), radial-gradient(circle at 100% 100%, rgba(124,58,237,0.22), transparent 50%)", padding: wide ? 64 : 80, fontFamily: "sans-serif", color: "#f5f5f4" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#a8a29e" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#F4EEDD", backgroundImage: "radial-gradient(circle at 18% 0%, rgba(196,163,90,0.28), transparent 45%), radial-gradient(circle at 100% 100%, rgba(27,94,47,0.14), transparent 50%)", padding: wide ? 64 : 80, fontFamily: "sans-serif", color: "#161412" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#5C564E" }}>
           <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
             <span>@{claim.handle} said</span>
-            {isDemoHandle(claim.handle) && <span style={{ fontSize: 20, color: "#fcd34d", border: "2px solid rgba(251,191,36,0.4)", padding: "4px 12px", borderRadius: 8, letterSpacing: 3 }}>DEMO</span>}
+            {isDemoHandle(claim.handle) && <span style={{ fontSize: 20, color: "#78350F", border: "2px solid rgba(120,53,15,0.35)", background: "#FEF3C7", padding: "4px 12px", borderRadius: 8, letterSpacing: 3 }}>DEMO</span>}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#fafaf9", fontWeight: 700, fontSize: 36 }}>{MARK(44)}claim</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#161412", fontWeight: 700, fontSize: 36 }}>{MARK(44)}claim</div>
         </div>
-        <div style={{ display: "flex", fontSize: textSize, fontWeight: 700, letterSpacing: -2, lineHeight: 1.12, color: dim ? "#78716c" : "#fafaf9", textDecoration: dim ? "line-through" : "none" }}>“{claim.text}”</div>
+        <div style={{ display: "flex", fontSize: textSize, fontWeight: 700, letterSpacing: -2, lineHeight: 1.12, color: dim ? "#5C564E" : "#161412", textDecoration: dim ? "line-through" : "none" }}>“{claim.text}”</div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 26, color: "#a8a29e", gap: 6 }}>
-            <span style={{ color: "#fafaf9", fontSize: 44, fontWeight: 700 }}>{fmtUsdc(claim.stake)} dUSDC</span>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 26, color: "#5C564E", gap: 6 }}>
+            <span style={{ color: "#161412", fontSize: 44, fontWeight: 700 }}>{fmtUsdc(claim.stake)} dUSDC</span>
             <span>{claim.fadeTotal > 0 ? `${fmtUsdc(claim.fadeTotal)} faded by ${claim.faders}` : "stake"} · {claim.price ? `Pyth ${claim.price.pair} · ` : ""}{CLUSTER}</span>
           </div>
-          <div style={{ display: "flex", border: `4px solid ${s.color}`, color: s.color, fontSize: 30, fontWeight: 700, letterSpacing: 4, padding: "10px 22px", borderRadius: 14, transform: "rotate(-5deg)", boxShadow: `0 0 40px ${s.color}55` }}>{s.text}</div>
+          <div style={{ display: "flex", border: `4px solid ${s.color}`, color: s.color, fontSize: 30, fontWeight: 700, letterSpacing: 4, padding: "10px 22px", borderRadius: 14 }}>{s.text}</div>
         </div>
       </div>
     ),

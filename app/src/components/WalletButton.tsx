@@ -18,7 +18,7 @@ function Inner() {
       <button
         onClick={() => disconnect()}
         title="Disconnect"
-        className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 font-mono text-sm text-stone-100 hover:border-white/30"
+        className="rounded-full border border-[#161412]/10 bg-white/50 px-4 py-2 font-mono text-sm text-[#161412] hover:border-[#161412]/30"
       >
         {short(connected.account.address)}
       </button>
@@ -26,13 +26,13 @@ function Inner() {
   }
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="rounded-full bg-[#c8ff3d] !text-[#07080a] font-semibold shadow-[0_8px_30px_-8px_rgba(200,255,61,0.55)] px-5 py-2 text-sm font-medium text-white">
+      <button onClick={() => setOpen((o) => !o)} className="rounded-full bg-[#C8FF3D] !text-[#161412] font-semibold shadow-[0_1px_0_rgba(22,20,18,0.06),0_8px_20px_-10px_rgba(27,94,47,0.45)] px-5 py-2 text-sm font-medium text-[#161412]">
         Connect wallet
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl border border-white/10 bg-[#0d0f12] p-2 shadow-2xl">
+        <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl border border-[#161412]/10 bg-[#FBF7EE] p-2 shadow-2xl">
           {wallets.length === 0 && (
-            <p className="p-3 text-sm text-stone-400">
+            <p className="p-3 text-sm text-[#5C564E]">
               No Solana wallet found. Install Phantom or Solflare and switch it to devnet.
             </p>
           )}
@@ -43,7 +43,7 @@ function Inner() {
                 setOpen(false);
                 connect(w);
               }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-white/5"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-[#161412]/5"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={w.icon} alt="" className="h-6 w-6 rounded" />
@@ -56,7 +56,7 @@ function Inner() {
   );
 }
 
-const placeholder = <span className="rounded-full bg-white/10 px-5 py-2 text-sm text-stone-500">Wallet…</span>;
+const placeholder = <span className="rounded-full bg-[#161412]/8 px-5 py-2 text-sm text-[#161412]0">Wallet…</span>;
 
 export function WalletButton() {
   // Wallet state only exists in the browser: render the placeholder until mounted so server and client HTML match.
