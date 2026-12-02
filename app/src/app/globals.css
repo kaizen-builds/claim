@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
-/* Warm paper, ink type, olive actions, amber detail. */
+/* Paper, ink type, cobalt actions, tomato for fades. */
 :root {
   --background: #FFFFFF;
-  --cream: #FFF7EC;
-  --tan: #EFE2CC;
-  --foreground: #0B0A07;
-  --primary: #4A5A12;
-  --primary-hover: #3B4C0D;
+  --cream: #F6F2EA;
+  --tan: #E4DFD3;
+  --foreground: #0C0D14;
+  --primary: #2340C8;
+  --primary-hover: #1B33A6;
   --primary-foreground: #FFFFFF;
   --card: #FFFFFF;
-  --sand: #F7EFE2;
-  --muted: #5F6265;
-  --muted-bg: #F3ECE1;
-  --border: #EADFD3;
-  --gold: #DAA038;
-  --gold-fg: #8A5A06;
-  --amber: #F5A623;
-  --yes: #5A7015;
-  --yes-bg: #E8F2D1;
-  --yes-fg: #3E4F0E;
-  --no: #C2543A;
-  --no-bg: #FBE6DD;
-  --no-fg: #96361F;
-  --share: #0B0A07;
-  --inverse: #1A1A12;
-  --inverse-fg: #FEF8F0;
+  --sand: #F1EDE4;
+  --muted: #5B6070;
+  --muted-bg: #EFEBE2;
+  --border: #E2DCCF;
+  --gold: #9AA1B5;
+  --gold-fg: #4A5068;
+  --amber: #6F8BEF;
+  --yes: #2340C8;
+  --yes-bg: #E3E9FB;
+  --yes-fg: #1B33A6;
+  --no: #D9381E;
+  --no-bg: #FDE5DE;
+  --no-fg: #A32A13;
+  --share: #0C0D14;
+  --inverse: #0F1120;
+  --inverse-fg: #F6F2EA;
 }
 
 @theme inline {
@@ -44,6 +44,7 @@
   --color-gold: var(--gold);
   --color-gold-fg: var(--gold-fg);
   --color-amber: var(--amber);
+  --color-tag: #ECEEF7;
   --color-yes: var(--yes);
   --color-yes-bg: var(--yes-bg);
   --color-yes-fg: var(--yes-fg);
@@ -84,21 +85,21 @@ body {
 .glass {
   background: var(--card);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 12px 32px -24px rgba(72, 60, 20, 0.25);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 12px 32px -24px rgba(30, 30, 60, 0.22);
 }
 
 /* Sand panel with a faint drafting grid. */
 .panel {
   background-color: var(--sand);
-  background-image: linear-gradient(rgba(138, 90, 6, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(138, 90, 6, 0.06) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(40, 50, 100, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(40, 50, 100, 0.055) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
-.btn-olive {
-  background: linear-gradient(180deg, #5C6F1A 0%, #4A5A12 100%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 16px -8px rgba(72, 92, 17, 0.55);
+.btn-cobalt {
+  background: linear-gradient(180deg, #3553D8 0%, #2340C8 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 16px -8px rgba(35, 64, 200, 0.5);
 }
-.btn-olive:hover { background: linear-gradient(180deg, #4F6413 0%, #3B4C0D 100%); }
+.btn-cobalt:hover { background: linear-gradient(180deg, #2547CF 0%, #1B33A6 100%); }
 
 .field {
   margin-top: 0.5rem;

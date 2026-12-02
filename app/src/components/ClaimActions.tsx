@@ -134,7 +134,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
         </p>
         {!profileWallet && (
           <>
-            <button onClick={link} disabled={linking} className="mt-4 w-full rounded-full btn-olive py-3 text-sm font-bold text-primary-foreground disabled:opacity-40">
+            <button onClick={link} disabled={linking} className="mt-4 w-full rounded-xl btn-cobalt py-3 text-sm font-bold text-primary-foreground disabled:opacity-40">
               {linking ? "Sign the message in your wallet…" : `I'm @${claim.handle}: link this wallet`}
             </button>
             <p className="mt-2 text-xs text-amber-900">Demo step: there&apos;s no X sign-in yet, so on devnet any unlinked handle can be claimed.</p>
@@ -196,7 +196,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
   } else if (phase === "settling" && claim.price) {
     body = <SettleWithPyth id={claim.id} pair={claim.price.pair} onDone={() => router.refresh()} />;
   } else if (phase === "settling") {
-    body = <p className="rounded-[1.5rem] panel p-6 text-[#353636]">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
+    body = <p className="rounded-[1.5rem] panel p-6 text-[#2B2E3B]">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
   } else if (phase === "right" || phase === "wrong") {
     const authorGets = phase === "right" ? claim.stake + claim.fadeTotal : claim.stake - claim.fadeTotal;
     body = (
@@ -222,7 +222,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
                 await getClaimPayoutInstructionAsync({ fader: signer!, claim: claimAddr, faderToken: await myAta(), mint }),
               ]))
             }
-            className={`${btn} btn-olive text-primary-foreground`}
+            className={`${btn} btn-cobalt text-primary-foreground`}
           >
             {busy === "payout" ? "Confirm in your wallet…" : phase === "wrong" ? `Collect ${fmtUsdc(position.amount * 2)} dUSDC` : "Close your position (author was right)"}
           </button>
@@ -251,7 +251,7 @@ function SettleWithPyth({ id, pair, onDone }: { id: number; pair: string; onDone
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const [msg, setMsg] = useState("");
   return (
-    <div className="space-y-3 rounded-[1.5rem] panel p-6 text-[#353636]">
+    <div className="space-y-3 rounded-[1.5rem] panel p-6 text-[#2B2E3B]">
       <p>The deadline has passed. The program reads the Pyth {pair} price and settles it. Anyone can trigger it.</p>
       <button
         disabled={state === "busy"}
@@ -262,7 +262,7 @@ function SettleWithPyth({ id, pair, onDone }: { id: number; pair: string; onDone
           if (r.ok) onDone();
           else { setState("error"); setMsg(j.error ?? "Couldn't settle yet."); }
         }}
-        className={`${btn} btn-olive text-primary-foreground`}
+        className={`${btn} btn-cobalt text-primary-foreground`}
       >
         {state === "busy" ? "Reading Pyth…" : "Settle from Pyth"}
       </button>

@@ -28,7 +28,8 @@ export function parseOgTitle(title: string, handle: string): string | null {
 export function avatarHue(handle: string): number {
   let h = 0;
   for (const ch of handle) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return h;
+  // keep generated avatars inside the cool end of the palette (blue to violet, plus a few slate teals)
+  return 200 + (h % 100);
 }
 
 export function avatarInitial(handle: string): string {

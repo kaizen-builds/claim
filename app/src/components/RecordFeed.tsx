@@ -49,7 +49,7 @@ export function RecordFeed({ claims, now, profiles = {} }: { claims: ClaimView[]
               onClick={() => setFilter(f.id)}
               className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold tracking-[-0.02em] transition ${
                 on
-                  ? "btn-olive text-primary-foreground"
+                  ? "btn-cobalt text-primary-foreground"
                   : "border border-border bg-white text-muted hover:text-foreground"
               }`}
             >

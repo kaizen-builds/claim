@@ -12,7 +12,7 @@ export function StatusPill({ phase }: { phase: Phase }) {
 
 export function DemoTag({ handle }: { handle: string }) {
   if (!isDemoHandle(handle)) return null;
-  return <span className="rounded-md border border-gold/45 bg-[#FDF3DF] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-gold-fg">demo</span>;
+  return <span className="rounded-md border border-gold/45 bg-tag px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-gold-fg">demo</span>;
 }
 
 export function clockLine(c: ClaimView, phase: Phase, now: number) {
@@ -36,7 +36,7 @@ export function InitialsAvatar({ handle, size = 32 }: { handle: string; size?: n
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-1 ring-black/10"
-      style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(135deg, hsl(${h} 70% 45%), hsl(${(h + 60) % 360} 70% 25%))` }}
+      style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(135deg, hsl(${h} 60% 46%), hsl(${(h + 30) % 360} 60% 26%))` }}
     >
       {avatarInitial(handle)}
     </span>
@@ -156,8 +156,8 @@ export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: numb
       </div>
       <p className={`mt-5 font-serif text-[1.6rem] font-normal leading-[1.1] tracking-[-0.01em] ${unbacked ? "text-muted line-through decoration-no/50" : "text-foreground"}`}>{claim.text}</p>
       {claim.price && (
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-[#FDF3DF] px-2.5 py-0.5 font-mono text-[11px] text-gold-fg">
-          <span className="h-1 w-1 rounded-full bg-amber" /> Settles via Pyth {claim.price.pair}
+        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-tag px-2.5 py-0.5 font-mono text-[11px] text-gold-fg">
+          <span className="h-1 w-1 rounded-full bg-primary" /> Settles via Pyth {claim.price.pair}
         </span>
       )}
       {!unbacked && <StanceBar claim={claim} phase={phase} now={now} />}

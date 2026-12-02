@@ -4,7 +4,7 @@
 // Illustration only, using the DEMO seed claim. Static final frame under prefers-reduced-motion.
 import { useEffect, useRef, useState } from "react";
 
-const STEPS = [1700, 1500, 3000, 3400]; // post, tagged, ticket, stamped
+const STEPS = [2600, 1500, 3000, 4900]; // post, tagged, ticket, stamped (12s loop, matches the line field)
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
@@ -60,7 +60,7 @@ export function HeroTicket() {
         {/* ticket header */}
         <div className={`grid ${ease} ${ticket ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
           <div className="overflow-hidden">
-            <div className="flex items-center justify-between bg-primary px-6 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#E9EFD6]">
+            <div className="flex items-center justify-between bg-primary px-6 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-white/80">
               <span>Claim #15</span>
               <span className="rounded-md bg-white/15 px-1.5 py-0.5">Demo</span>
             </div>
@@ -69,10 +69,10 @@ export function HeroTicket() {
 
         <div className="px-6 pb-6 pt-5">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#7C9A22,#3E4F0E)] font-medium text-white">F</span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#5B77E8,#1B33A6)] font-medium text-white">F</span>
             <div className="min-w-0 leading-tight">
               <div className="flex items-center gap-2 text-[15px] font-semibold">
-                demo_frank <span className="rounded border border-gold/50 bg-[#FBF1DC] px-1 font-mono text-[9px] tracking-[0.12em] text-gold-fg">DEMO</span>
+                demo_frank <span className="rounded border border-gold/50 bg-tag px-1 font-mono text-[9px] tracking-[0.12em] text-gold-fg">DEMO</span>
               </div>
               <div className="text-[13px] text-muted">@demo_frank · {ticket ? "said" : "2m"}</div>
             </div>
@@ -96,7 +96,7 @@ export function HeroTicket() {
                 <span className="text-muted">↳</span>
                 <span className="font-semibold text-primary">@claimonsol</span>
                 <span className="text-muted">put this on the record</span>
-                <span className="ml-auto h-2 w-2 animate-twinkle rounded-full bg-[#0E9F5A]" />
+                <span className="ml-auto h-2 w-2 animate-twinkle rounded-full bg-primary" />
               </div>
             </div>
           </div>
@@ -116,7 +116,7 @@ export function HeroTicket() {
               <div className="mt-5">
                 <div className="flex justify-between font-mono text-[12px]"><span className="text-muted">author&apos;s stake</span><span className="tabular-nums">{phase === 3 ? "40" : "0"} dUSDC</span></div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand">
-                  <div className={`h-full rounded-full bg-[linear-gradient(90deg,#7C9A22,#4A5A12)] transition-[width] duration-[900ms] ease-out ${phase === 3 ? "w-full" : "w-[6%]"}`} />
+                  <div className={`h-full rounded-full bg-[linear-gradient(90deg,#5B77E8,#2340C8)] transition-[width] duration-[900ms] ease-out ${phase === 3 ? "w-full" : "w-[6%]"}`} />
                 </div>
               </div>
             </div>
@@ -126,7 +126,7 @@ export function HeroTicket() {
         {/* stamp */}
         <div
           aria-hidden={phase !== 3}
-          className={`pointer-events-none absolute right-5 top-[5.4rem] rounded-xl border-[3px] border-primary bg-[#F3F7E6]/60 px-3.5 py-1.5 font-mono text-[17px] font-bold uppercase tracking-[0.18em] text-primary mix-blend-multiply ${
+          className={`pointer-events-none absolute right-5 top-[5.4rem] rounded-xl border-[3px] border-primary bg-[#EEF1FD]/70 px-3.5 py-1.5 font-mono text-[17px] font-bold uppercase tracking-[0.18em] text-primary mix-blend-multiply ${
             phase === 3 ? "rotate-[-11deg] scale-100 opacity-90 transition-all duration-200 ease-[cubic-bezier(.3,1.6,.5,1)]" : "rotate-[-20deg] scale-[2.4] opacity-0"
           }`}
         >

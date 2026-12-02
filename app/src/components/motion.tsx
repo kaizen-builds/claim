@@ -1,6 +1,7 @@
 "use client";
 
 import Lenis from "lenis";
+import { lineY, spreadAt } from "@/components/lineField";
 import { createElement, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -98,73 +99,67 @@ export function RotatingWord({ words, className = "" }: { words: string[]; class
 }
 
 /**
- * Animated halftone: a grid of amber squares whose size follows a slow, drifting
- * field of blocky clusters. Thins toward the bottom. Pauses offscreen.
+ * Hero background: fine hairlines flow like a live price chart, then snap onto one straight
+ * "settled" line and release again. Pauses offscreen; a still frame under reduced motion.
  */
-export function HaloDots({ className = "" }: { className?: string }) {
+export function LineField({ className = "", lines = 30, tone = "ink", settle = 0.8, label = true }: { className?: string; lines?: number; tone?: "ink" | "light"; settle?: number; label?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const still = reduced();
-    let w = 0, h = 0, dpr = 1, cell = 10, id = 0, visible = true;
-    const seeds = [[0.08, 0.22, 0.22], [0.9, 0.1, 0.22], [0.06, 0.82, 0.26], [0.86, 0.68, 0.24], [0.24, 0.5, 0.16], [0.72, 0.94, 0.18], [0.97, 0.4, 0.16]].map(([x, y, s], k) => ({ x, y, s, p: k * 1.7 }));
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0, h = 0, dpr = 1, raf = 0, visible = true;
+    const t0 = performance.now();
+    const ink = tone === "ink" ? "12,13,20" : "246,242,234";
+    const accent = tone === "ink" ? "35,64,200" : "140,163,255";
+    const size = () => {
+      const r = cv.getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       w = r.width; h = r.height;
-      cell = w < 640 ? 11 : 10;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     const draw = (t: number) => {
       ctx.clearRect(0, 0, w, h);
-      const tt = t / 1000;
-      const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
-      for (let j = 0; j < rows; j++) {
-        const y = j * cell + cell / 2;
-        const fade = 1 - Math.pow(y / h, 1.6) * 0.9;
-        for (let i = 0; i < cols; i++) {
-          const x = i * cell + cell / 2;
-          // blocky: sample the field on a coarse 4x4-cell lattice
-          const bx = (Math.floor(i / 4) * 4 * cell) / w, by = (Math.floor(j / 4) * 4 * cell) / h;
-          let v = 0;
-          for (const s of seeds) {
-            const cx = s.x + Math.sin(tt * 0.09 + s.p) * 0.18, cy = s.y + Math.cos(tt * 0.07 + s.p * 1.3) * 0.16;
-            const d = Math.max(Math.abs(bx - cx) * (w / h > 1 ? 1 : 0.6), Math.abs(by - cy)) / s.s;
-            v = Math.max(v, 1 - d);
-          }
-          // keep the center column clear for the headline
-          const cx0 = w >= 1024 ? 0.3 : 0.5, cr = w >= 1024 ? 0.2 : 0.44;
-          const center = Math.abs(x / w - cx0);
-          v *= center < cr ? Math.pow(center / cr, w >= 1024 ? 1 : 2) * (w >= 1024 ? 0.5 : 0.35) : 1;
-          v *= fade;
-          // per-dot dither so edges break up like halftone
-          const n = (Math.sin(i * 127.1 + j * 311.7) * 43758.5453) % 1;
-          if (v <= 0.04 || Math.abs(n) > v * 2.1) continue;
-          const sz = v > 0.5 ? 4 : v > 0.25 ? 3 : 2;
-          ctx.globalAlpha = Math.min(1, 0.5 + v);
-          ctx.fillStyle = Math.abs(n) < 0.1 ? "#C9B79A" : "#F5A623";
-          ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      const count = w < 640 ? Math.round(lines * 0.7) : lines;
+      const spread = spreadAt(t);
+      const settleY = h * settle;
+      const step = w < 640 ? 10 : 7;
+      for (let i = 0; i < count; i++) {
+        const hot = i % 7 === 3;
+        ctx.beginPath();
+        for (let x = 0; x <= w + step; x += step) {
+          const y = lineY(i, count, x, w, h, t, spread, settleY);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
+        ctx.strokeStyle = hot ? `rgba(${accent},${0.55 + 0.3 * (1 - spread)})` : `rgba(${ink},${0.17 + 0.12 * (1 - spread)})`;
+        ctx.lineWidth = hot ? 1.2 : 1;
+        ctx.stroke();
       }
-      ctx.globalAlpha = 1;
+      if (label && spread < 0.04) {
+        ctx.font = "500 10px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillStyle = `rgba(${accent},0.9)`;
+        ctx.fillText("SETTLED", w - 24, settleY - 10);
+      }
     };
-    const loop = (t: number) => {
-      if (visible) draw(t);
-      id = requestAnimationFrame(loop);
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      if (!visible) return;
+      draw((performance.now() - t0) / 1000);
     };
-    resize();
-    if (still) draw(0);
-    else id = requestAnimationFrame(loop);
-    const ro = new ResizeObserver(() => { resize(); if (still) draw(0); });
-    ro.observe(canvas);
+    size();
+    if (reduced()) {
+      draw(3.2);
+    } else {
+      raf = requestAnimationFrame(loop);
+    }
+    const ro = new ResizeObserver(() => { size(); if (reduced()) draw(3.2); });
+    ro.observe(cv);
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-    io.observe(canvas);
-    return () => { cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); };
-  }, []);
-  return <canvas ref={ref} aria-hidden className={`pointer-events-none ${className}`} />;
+    io.observe(cv);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+  }, [lines, tone, settle, label]);
+  return <canvas ref={ref} aria-hidden className={className} />;
 }

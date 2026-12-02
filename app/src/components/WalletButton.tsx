@@ -26,7 +26,7 @@ function Inner() {
   }
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="btn-olive rounded-full px-5 py-2.5 text-sm font-bold tracking-[-0.02em] text-primary-foreground">
+      <button onClick={() => setOpen((o) => !o)} className="btn-cobalt rounded-xl px-5 py-2.5 text-sm font-semibold tracking-[-0.01em] text-primary-foreground">
         Connect wallet
       </button>
       {open && (

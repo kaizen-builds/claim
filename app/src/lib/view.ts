@@ -64,7 +64,7 @@ export function phaseOf(c: ClaimView, nowSec: number): Phase {
 }
 
 export const phaseCopy: Record<Phase, { label: string; tone: string }> = {
-  waiting: { label: "Waiting on the author", tone: "bg-[#FDF3DF] text-gold-fg" },
+  waiting: { label: "Waiting on the author", tone: "bg-tag text-gold-fg" },
   lapsed: { label: "Wouldn't back it", tone: "bg-no-bg text-no-fg" },
   backed: { label: "Backed", tone: "bg-yes-bg text-yes-fg" },
   settling: { label: "Awaiting result", tone: "bg-muted-bg text-foreground" },

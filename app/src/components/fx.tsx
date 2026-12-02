@@ -4,7 +4,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /** A short beam of light travelling around the parent's border (parent needs `relative` + rounded corners). */
-export function BorderBeam({ size = 120, duration = 8, delay = 0, from = "#F5A623", to = "#4A5A12" }: { size?: number; duration?: number; delay?: number; from?: string; to?: string }) {
+export function BorderBeam({ size = 120, duration = 8, delay = 0, from = "#6F8BEF", to = "#2340C8" }: { size?: number; duration?: number; delay?: number; from?: string; to?: string }) {
   return (
     <div
       aria-hidden
@@ -29,7 +29,7 @@ export function ShinyText({ children, className = "" }: { children: ReactNode; c
   return (
     <span
       className={`animate-shine bg-clip-text text-transparent ${className}`}
-      style={{ backgroundImage: "linear-gradient(110deg, #8A7A5E 35%, #0B0A07 50%, #8A7A5E 65%)", backgroundSize: "200% 100%" }}
+      style={{ backgroundImage: "linear-gradient(110deg, #8A8FA3 35%, #0C0D14 50%, #8A8FA3 65%)", backgroundSize: "200% 100%" }}
     >
       {children}
     </span>
