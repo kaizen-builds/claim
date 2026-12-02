@@ -14,3 +14,6 @@ validator.log
 next-start.log
 test-run.log
 .bot-state.json
+
+# cached X profile lookups (24h TTL)
+.x-profile-cache.json

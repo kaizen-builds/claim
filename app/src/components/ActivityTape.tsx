@@ -1,8 +1,10 @@
 import { Avatar } from "@/components/ClaimCard";
+import { isDemoHandle } from "@/lib/solana";
 import { Marquee } from "@/components/fx";
 import { activityOf, type ClaimView } from "@/lib/view";
+import type { XProfile } from "@/lib/xProfile";
 
-export function ActivityTape({ claims, now }: { claims: ClaimView[]; now: number }) {
+export function ActivityTape({ claims, now, profiles = {} }: { claims: ClaimView[]; now: number; profiles?: Record<string, XProfile> }) {
   const items = activityOf(claims, now);
   if (items.length === 0) return null;
   return (
@@ -17,9 +19,9 @@ export function ActivityTape({ claims, now }: { claims: ClaimView[]; now: number
       <Marquee duration={45}>
         {items.map((it) => (
           <div key={it.key} className="glass flex w-72 shrink-0 items-center gap-3 rounded-2xl px-4 py-3">
-            <Avatar handle={it.handle} size={28} />
+            <Avatar handle={it.handle} size={28} image={profiles[it.handle]?.image} />
             <p className="min-w-0 text-sm leading-snug text-[#161412]">
-              <span className="font-medium">@{it.handle}</span>{" "}
+              <span className="font-medium">{(!isDemoHandle(it.handle) && profiles[it.handle]?.name) || `@${it.handle}`}</span>{" "}
               <span className="text-[#5C564E]">{it.line}</span>
             </p>
           </div>

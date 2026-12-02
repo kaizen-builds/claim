@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ClaimActions } from "@/components/ClaimActions";
-import { Avatar, DemoTag, StanceBar, StatusPill } from "@/components/ClaimCard";
+import { Avatar, DemoTag, StanceBar, StatusPill, VerifiedMark } from "@/components/ClaimCard";
 import { BorderBeam } from "@/components/fx";
 import { Header } from "@/components/Header";
 import { chainNow, getClaim, getProfile } from "@/lib/server/chain";
+import { resolveXProfile } from "@/lib/server/xProfile";
 import { explorerAddress, fmtUsdc } from "@/lib/solana";
 import { phaseOf } from "@/lib/view";
 
@@ -17,14 +18,21 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
   if (!/^\d+$/.test(id)) notFound();
   const claim = await getClaim(Number(id));
   if (!claim) notFound();
-  const [profile, now] = await Promise.all([getProfile(claim.handle), chainNow()]);
+  const [profile, now, xProfile] = await Promise.all([getProfile(claim.handle), chainNow(), resolveXProfile(claim.handle)]);
   const phase = phaseOf(claim, now);
 
   return (
     <>
       <div className="mt-8 flex items-center justify-between gap-3">
-        <Link href={`/u/${claim.handle}`} className="flex items-center gap-2 text-[#5C564E] hover:text-[#161412]">
-          <Avatar handle={claim.handle} size={30} /> @{claim.handle} said <DemoTag handle={claim.handle} />
+        <Link href={`/u/${claim.handle}`} className="flex min-w-0 items-center gap-2 text-[#5C564E] hover:text-[#161412]">
+          <Avatar handle={claim.handle} size={30} image={xProfile.image} />
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0">
+            <span className="font-medium text-[#161412]">{xProfile.name || `@${claim.handle}`}</span>
+            {xProfile.verified && <VerifiedMark />}
+            {xProfile.name && <span>@{claim.handle}</span>}
+            said
+            <DemoTag handle={claim.handle} />
+          </span>
         </Link>
         <StatusPill phase={phase} />
       </div>

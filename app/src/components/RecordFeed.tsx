@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ClaimCard } from "@/components/ClaimCard";
 import { type ClaimView, phaseOf } from "@/lib/view";
+import type { XProfile } from "@/lib/xProfile";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -27,7 +28,7 @@ function matches(c: ClaimView, now: number, f: Filter) {
 
 const RANK: Record<string, number> = { backed: 0, settling: 1, waiting: 2, right: 3, wrong: 4, lapsed: 5, unbacked: 6 };
 
-export function RecordFeed({ claims, now }: { claims: ClaimView[]; now: number }) {
+export function RecordFeed({ claims, now, profiles = {} }: { claims: ClaimView[]; now: number; profiles?: Record<string, XProfile> }) {
   const [filter, setFilter] = useState<Filter>("all");
   const shown = useMemo(() => {
     const list = claims.filter((c) => matches(c, now, filter));
@@ -63,7 +64,7 @@ export function RecordFeed({ claims, now }: { claims: ClaimView[]; now: number }
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {shown.map((c, i) => (
             <div key={c.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
-              <ClaimCard claim={c} now={now} />
+              <ClaimCard claim={c} now={now} profile={profiles[c.handle]} />
             </div>
           ))}
         </div>

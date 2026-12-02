@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Avatar, DemoTag } from "@/components/ClaimCard";
+import { Avatar, HandleLine } from "@/components/ClaimCard";
 import { backersBoard, type ClaimView } from "@/lib/view";
+import type { XProfile } from "@/lib/xProfile";
 
-export function BackersBoard({ claims, now }: { claims: ClaimView[]; now: number }) {
+export function BackersBoard({ claims, now, profiles = {} }: { claims: ClaimView[]; now: number; profiles?: Record<string, XProfile> }) {
   const rows = backersBoard(claims, now);
   if (rows.length === 0) return null;
   return (
@@ -21,10 +22,9 @@ export function BackersBoard({ claims, now }: { claims: ClaimView[]; now: number
             <li key={r.handle}>
               <Link href={`/u/${r.handle}`} className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-white/50 sm:px-5">
                 <span className="w-6 text-center font-mono text-sm text-[#5C564E]">{i + 1}</span>
-                <Avatar handle={r.handle} size={32} />
-                <span className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="truncate font-medium">@{r.handle}</span>
-                  <DemoTag handle={r.handle} />
+                <Avatar handle={r.handle} size={32} image={profiles[r.handle]?.image} />
+                <span className="min-w-0 flex-1">
+                  <HandleLine handle={r.handle} profile={profiles[r.handle]} />
                 </span>
                 <span className="shrink-0 text-right text-xs text-[#5C564E] sm:text-sm">{bits.join(" · ")}</span>
               </Link>

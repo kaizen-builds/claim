@@ -122,6 +122,8 @@ Warm cream (`#F4EEDD`) with near-black ink (`#161412`) and a forest-green accent
 - **Mark:** a perforated claim ticket with a custom C, and a lime stitch for the tear. Files are in `brand/logo/` (SVG and PNG, plus a sheet with large and small sizes, wordmark, and cream / white / ink colourways).
 - **Motion:** a gold spotlight and grid on the hero, gradient and shiny text, a marquee of live takes, number tickers on the stats, a bento "How it works", and a moving border beam on live claims. All of it is CSS-first and turns off under `prefers-reduced-motion`.
 - **Credits:** these patterns are adapted from free, MIT-licensed components by Magic UI, Aceternity UI and React Bits. They're rewritten as small local components in `app/src/components/fx.tsx` and `NumberTicker.tsx`.
+- **Profiles:** public X handles show the display name and profile picture when we can resolve them (cached for a day). Handles starting with `demo_` never look up a real person: they keep a generated avatar and the DEMO label.
+
 - **Screenshots:** `shots/` has desktop and mobile shots of the home, claim, create and profile pages, plus the share card.
 
 ## Blinks (Solana Actions)

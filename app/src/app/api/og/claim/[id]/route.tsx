@@ -2,6 +2,8 @@
 import { ImageResponse } from "next/og";
 import { chainNow, getClaim } from "@/lib/server/chain";
 import { CLUSTER, fmtUsdc, isDemoHandle } from "@/lib/solana";
+import { embedProfileImage, resolveXProfile } from "@/lib/server/xProfile";
+import { avatarHue, avatarInitial } from "@/lib/xProfile";
 import { phaseOf, type Phase } from "@/lib/view";
 
 const stamp: Record<Phase, { text: string; color: string } | null> = {
@@ -29,11 +31,15 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
   const { id } = await ctx.params;
   const claim = /^\d+$/.test(id) ? await getClaim(Number(id)) : null;
   if (!claim) return new Response("not found", { status: 404 });
-  const phase = phaseOf(claim, await chainNow());
+  const [now, xProfile] = await Promise.all([chainNow(), resolveXProfile(claim.handle)]);
+  const phase = phaseOf(claim, now);
   const s = stamp[phase]!;
   const wide = new URL(req.url).searchParams.get("format") === "wide";
   const [w, h] = wide ? [1200, 630] : [1080, 1080];
   const textSize = claim.text.length > 140 ? (wide ? 40 : 52) : wide ? 54 : 68;
+  const photo = xProfile.image && !isDemoHandle(claim.handle) ? await embedProfileImage(xProfile.image) : null;
+  const hue = avatarHue(claim.handle);
+  const who = xProfile.name && !isDemoHandle(claim.handle) ? xProfile.name : `@${claim.handle}`;
 
   const dim = phase === "unbacked" || phase === "lapsed";
   return new ImageResponse(
@@ -41,7 +47,15 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#F4EEDD", backgroundImage: "radial-gradient(circle at 18% 0%, rgba(196,163,90,0.28), transparent 45%), radial-gradient(circle at 100% 100%, rgba(27,94,47,0.14), transparent 50%)", padding: wide ? 64 : 80, fontFamily: "sans-serif", color: "#161412" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#5C564E" }}>
           <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-            <span>@{claim.handle} said</span>
+            {photo ? (
+              <img src={photo} alt="" width={56} height={56} style={{ width: 56, height: 56, borderRadius: 28 }} />
+            ) : (
+              <div style={{ width: 56, height: 56, borderRadius: 28, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 22, fontWeight: 700, background: `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 60) % 360} 70% 25%))` }}>{avatarInitial(claim.handle)}</div>
+            )}
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ color: "#161412", fontWeight: 700 }}>{who} said</span>
+              {xProfile.name && !isDemoHandle(claim.handle) && <span style={{ fontSize: 22, color: "#5C564E" }}>@{claim.handle}</span>}
+            </div>
             {isDemoHandle(claim.handle) && <span style={{ fontSize: 20, color: "#78350F", border: "2px solid rgba(120,53,15,0.35)", background: "#FEF3C7", padding: "4px 12px", borderRadius: 8, letterSpacing: 3 }}>DEMO</span>}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#161412", fontWeight: 700, fontSize: 36 }}>{MARK(44)}claim</div>

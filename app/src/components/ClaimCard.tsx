@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { fmtUsdc, isDemoHandle } from "@/lib/solana";
+import { avatarHue, avatarInitial, type XProfile } from "@/lib/xProfile";
 import { type ClaimView, type Phase, phaseCopy, phaseOf, stanceOf, timeLeft, windowLeftPct } from "@/lib/view";
 
 export function StatusPill({ phase }: { phase: Phase }) {
@@ -28,15 +31,64 @@ export function clockLine(c: ClaimView, phase: Phase, now: number) {
   }
 }
 
-export function Avatar({ handle, size = 32 }: { handle: string; size?: number }) {
-  let h = 0;
-  for (const ch of handle) h = (h * 31 + ch.charCodeAt(0)) % 360;
+export function InitialsAvatar({ handle, size = 32 }: { handle: string; size?: number }) {
+  const h = avatarHue(handle);
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-1 ring-[#161412]/10"
       style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(135deg, hsl(${h} 70% 45%), hsl(${(h + 60) % 360} 70% 25%))` }}
     >
-      {handle.replace(/^demo_/, "")[0]?.toUpperCase()}
+      {avatarInitial(handle)}
+    </span>
+  );
+}
+
+export function Avatar({ handle, size = 32, image }: { handle: string; size?: number; image?: string | null }) {
+  const src = !isDemoHandle(handle) && image ? image : null;
+  if (!src) return <InitialsAvatar handle={handle} size={size} />;
+  return (
+    <span className="relative inline-flex shrink-0 overflow-hidden rounded-full ring-1 ring-[#161412]/10" style={{ width: size, height: size }}>
+      {/* third-party hosts vary; a plain img plus initials fallback is more reliable than a remotePatterns allow-list */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        className="h-full w-full object-cover"
+        onError={(e) => {
+          (e.currentTarget as HTMLImageElement).style.display = "none";
+          const sib = e.currentTarget.nextElementSibling;
+          if (sib) (sib as HTMLElement).style.display = "flex";
+        }}
+      />
+      <span className="hidden h-full w-full">
+        <InitialsAvatar handle={handle} size={size} />
+      </span>
+    </span>
+  );
+}
+
+export function VerifiedMark({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-label="Verified" className="shrink-0 text-[#1B5E2F]">
+      <circle cx="8" cy="8" r="7" fill="currentColor" />
+      <path d="M5 8.2 7 10.2 11.2 5.8" stroke="#F4EEDD" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function HandleLine({ handle, profile, size = "sm" }: { handle: string; profile?: XProfile | null; size?: "sm" | "md" }) {
+  const name = !isDemoHandle(handle) ? profile?.name : null;
+  const verified = !isDemoHandle(handle) && !!profile?.verified;
+  return (
+    <span className="min-w-0">
+      <span className={`flex items-center gap-1.5 ${size === "md" ? "text-base" : "text-sm"}`}>
+        <span className="truncate font-medium text-[#161412]">{name || `@${handle}`}</span>
+        {verified && <VerifiedMark size={size === "md" ? 15 : 13} />}
+        <DemoTag handle={handle} />
+      </span>
+      {name && <span className="block truncate text-xs text-[#5C564E]">@{handle}</span>}
     </span>
   );
 }
@@ -87,7 +139,7 @@ export function StanceBar({ claim, phase, now, large = false }: { claim: ClaimVi
   );
 }
 
-export function ClaimCard({ claim, now }: { claim: ClaimView; now: number }) {
+export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: number; profile?: XProfile | null }) {
   const phase = phaseOf(claim, now);
   const unbacked = phase === "unbacked" || phase === "lapsed";
   return (
@@ -98,9 +150,8 @@ export function ClaimCard({ claim, now }: { claim: ClaimView; now: number }) {
       <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#1B5E2F]/0 blur-3xl transition duration-500 group-hover:bg-[#1B5E2F]/10" />
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2 text-sm text-[#5C564E]">
-          <Avatar handle={claim.handle} size={26} />
-          <span className="truncate">@{claim.handle}</span>
-          <DemoTag handle={claim.handle} />
+          <Avatar handle={claim.handle} size={26} image={profile?.image} />
+          <HandleLine handle={claim.handle} profile={profile} />
         </span>
         <StatusPill phase={phase} />
       </div>

@@ -9,6 +9,7 @@ import { RecordFeed } from "@/components/RecordFeed";
 import { NumberTicker } from "@/components/NumberTicker";
 import { BOT_HANDLE, BOT_URL } from "@/lib/botHandle";
 import { chainNow, listClaims } from "@/lib/server/chain";
+import { resolveXProfiles } from "@/lib/server/xProfile";
 import { CLUSTER, isDemoHandle } from "@/lib/solana";
 import { phaseOf, type ClaimView } from "@/lib/view";
 
@@ -58,6 +59,7 @@ async function Feed() {
   const [raw, now] = await Promise.all([listClaims().catch(() => null), chainNow()]);
   if (!raw) return <p className="mt-8 text-[#5C564E]">Couldn&apos;t reach the network right now. Try again in a moment.</p>;
   const claims = dedupeDemo(raw);
+  const profiles = await resolveXProfiles(claims.map((c) => c.handle));
   if (claims.length === 0)
     return (
       <p className="mt-8 text-[#5C564E]">
@@ -66,16 +68,16 @@ async function Feed() {
     );
   return (
     <>
-      <ActivityTape claims={claims} now={now} />
+      <ActivityTape claims={claims} now={now} profiles={profiles} />
       <section id="feed" className="mx-auto w-full max-w-5xl px-5 pt-20">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">On the record</h2>
           <Link href="/new" className="text-sm text-[#1B5E2F] hover:underline">Add one →</Link>
         </div>
         {claims.some((c) => isDemoHandle(c.handle)) && <div className="mt-5"><DemoBanner /></div>}
-        <RecordFeed claims={claims} now={now} />
+        <RecordFeed claims={claims} now={now} profiles={profiles} />
       </section>
-      <BackersBoard claims={claims} now={now} />
+      <BackersBoard claims={claims} now={now} profiles={profiles} />
     </>
   );
 }
