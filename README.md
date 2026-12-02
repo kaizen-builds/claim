@@ -134,14 +134,20 @@ endpoints) and falls back to asking for the pasted text. An LLM (any OpenAI-comp
 draft: statement, kind, asset, direction, threshold, deadline, source, edge cases, suggested stake, and whether the post
 is checkable at all. Price terms are then re-derived by rules and only accepted if they map to a Pyth feed.
 
-## X tag bot
+## X tag bot: [@claimonsol](https://x.com/claimonsol)
 
-Reply to a post and tag the Claim account; the bot drafts a claim from the post you replied to, creates it with that
-post's author as the author, and replies with the claim link (which unfurls as a Blink). `GET /api/bot/mentions` polls
-mentions through the X API v2 and is dry-run unless `X_BOT_LIVE=1`. Try it from any post link, nothing is posted:
+Reply to a post and tag **@claimonsol**; the bot drafts a claim from the post you replied to, creates it with that
+post's author as the author, and replies with the claim link (which unfurls as a Blink). Two modes, same code:
+
+- **Free, semi-automatic** (no paid X API): `scripts/bot-poll-free.ts` takes links to posts that tag @claimonsol, creates
+  the claims and prints each exact reply text, claim link, Blink link and a one-tap reply link. A person posts the reply.
+- **Automatic** (paid X API): `GET /api/bot/mentions` polls mentions through the X API v2 and replies itself. It only
+  posts when `X_BOT_LIVE=1`; otherwise it reports what it would do.
 
 ```bash
-cd app && npx tsx scripts/bot-dry-run.ts https://x.com/<user>/status/<id> --tagger <you>   # add --create to create it on devnet
+cd app
+npx tsx scripts/bot-poll-free.ts https://x.com/<user>/status/<id> [more links] [--no-create]   # nothing is posted
+npx tsx scripts/bot-dry-run.ts https://x.com/<user>/status/<id> --tagger <you>                  # single post, add --create for devnet
 ```
 
 ## App API
@@ -163,7 +169,7 @@ cd app && npx tsx scripts/bot-dry-run.ts https://x.com/<user>/status/<id> --tagg
 | `NEXT_PUBLIC_SOLANA_RPC_URL`, `NEXT_PUBLIC_DUSDC_MINT`, `NEXT_PUBLIC_RESOLVER` | cluster + mint + resolver (written by `npm run bootstrap`) |
 | `LLM_API_KEY` (or `SERV_API_KEY`), optional `LLM_BASE_URL`, `LLM_MODEL` | AI drafting; without it the drafter falls back to rules only |
 | `CRON_SECRET` | keeper and bot routes |
-| `X_BEARER_TOKEN`, `X_BOT_USER_ID` | bot: read mentions |
+| `X_BEARER_TOKEN`, `X_BOT_USER_ID` | automatic bot: read @claimonsol's mentions |
 | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET`, `X_BOT_LIVE=1` | bot: create claims and post replies |
 
 ## Repo layout
@@ -215,7 +221,7 @@ Everything in this repo was written from scratch between Dec 2 and Dec 8, 2026. 
 - [x] Deployed to devnet; e2e (19 checks) and Blink e2e (8 checks) pass against it
 - [x] AI claim drafting from a post link or text, with rule-checked Pyth terms for price calls
 - [x] Pyth auto-settlement (`create_price_claim` + `resolve_with_pyth`), devnet e2e: 13 checks
-- [x] X tag bot: mention polling, on-chain creation and reply, dry-run from any post link
+- [x] @claimonsol tag bot: free semi-automatic mode and paid automatic mode, dry-run from any post link
 - [ ] Live X bot (needs the bot account's API keys), resolver console, receipt share flow, Vercel deploy
 
 ## License

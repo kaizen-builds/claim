@@ -81,8 +81,8 @@ We create our own 6-decimal SPL mint ("dUSDC") and a faucet endpoint that mints 
 
 | Day | Goal |
 |---|---|
-| Wed Dec 2 | ✅ Program + tests, devnet deploy, dUSDC faucet, pages, Blinks. ✅ AI drafting, Pyth auto-settlement, X tag bot (dry run) |
-| Thu Dec 3 | Live X bot once the account's keys arrive; settlement keeper on a schedule; dedicated RPC; X sign-in for handle linking (stretch) |
+| Wed Dec 2 | ✅ Program + tests, devnet deploy, dUSDC faucet, pages, Blinks. ✅ AI drafting, Pyth auto-settlement, @claimonsol tag bot (free semi-automatic mode) |
+| Thu Dec 3 | Free semi-automatic @claimonsol bot (done); automatic mode once paid X API keys exist; settlement keeper on a schedule; dedicated RPC; X sign-in for handle linking (stretch) |
 | Fri Dec 4 | Resolver console for non-price claims, receipt share flow, void + refund when a resolver misses the window |
 | Sat Dec 5 | pm-AMM pricing for fades |
 | Sun Dec 6 | Site redesign, screenshots to kaizen, push + Vercel deploy after his yes |

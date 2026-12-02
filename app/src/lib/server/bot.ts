@@ -1,8 +1,9 @@
-// X tag bot. Someone replies to a post and tags the Claim account; the bot
+// X tag bot. Someone replies to a post and tags @claimonsol; the bot
 // drafts a claim from the post it replied to, creates it on-chain with the
 // post's author as the author, and replies with the claim link (which unfurls
 // as a Blink). Dry-run by default: it never posts unless X_BOT_LIVE=1 and the
 // user-context credentials are set.
+import { BOT_HANDLE } from "@/lib/botHandle";
 import { createHmac, randomBytes } from "node:crypto";
 import { fetchConfig, findConfigPda, getCreateClaimInstructionAsync, getCreatePriceClaimInstructionAsync } from "@/claim-client";
 import { feedBySymbol, toFixedPoint } from "@/lib/feeds";
@@ -14,6 +15,8 @@ import type { Post } from "@/lib/server/post";
 
 const X = "https://api.x.com/2";
 export const APP_URL = (process.env.APP_URL ?? "http://localhost:3311").replace(/\/$/, "");
+
+export { BOT_HANDLE };
 
 export const blinkUrl = (id: number) =>
   `https://dial.to/?action=${encodeURIComponent(`solana-action:${APP_URL}/api/actions/claim/${id}`)}&cluster=devnet`;

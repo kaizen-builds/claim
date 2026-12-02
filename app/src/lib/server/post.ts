@@ -46,3 +46,27 @@ export async function fetchPost(url: string): Promise<Post | null> {
   } catch {}
   return null;
 }
+
+/** A tweet as the free embed endpoint returns it, with the reply/quote links the bot needs. */
+export type RawTweet = { post: Post; replyToId: string | null; quotedId: string | null; mentions: string[] };
+
+export async function fetchTweetRaw(url: string): Promise<RawTweet | null> {
+  const p = parsePostUrl(url);
+  if (!p) return null;
+  try {
+    const r = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${p.id}&token=${token(p.id)}&lang=en`, { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j?.text) return null;
+    const handle = j.user?.screen_name ?? p.handle;
+    const text = decodeEntities(stripReplyPrefix(j.text, j.display_text_range)).replace(/\s*https:\/\/t\.co\/\w+$/, "").trim();
+    return {
+      post: { id: p.id, url: `https://x.com/${handle}/status/${p.id}`, text, handle, name: j.user?.name ?? handle, createdAt: j.created_at ?? null },
+      replyToId: j.in_reply_to_status_id_str ?? j.parent?.id_str ?? null,
+      quotedId: j.quoted_tweet?.id_str ?? null,
+      mentions: (j.entities?.user_mentions ?? []).map((m: { screen_name: string }) => String(m.screen_name).toLowerCase()),
+    };
+  } catch {
+    return null;
+  }
+}

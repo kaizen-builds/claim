@@ -13,3 +13,4 @@ app/node_modules/
 validator.log
 next-start.log
 test-run.log
+.bot-state.json
