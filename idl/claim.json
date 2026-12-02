@@ -975,6 +975,53 @@
           "type": "string"
         }
       ]
+    },
+    {
+      "name": "set_back_window",
+      "discriminator": [
+        113,
+        90,
+        107,
+        29,
+        246,
+        4,
+        89,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "back_window",
+          "type": "i64"
+        }
+      ]
     }
   ],
   "accounts": [

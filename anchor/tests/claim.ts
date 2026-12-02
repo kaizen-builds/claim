@@ -181,6 +181,20 @@ describe("claim: put up or shut up", () => {
     assert.ok(c.mint.equals(mint));
   });
 
+  it("only the admin can change the back window, and it must be positive", async () => {
+    await expectErr(
+      program.methods.setBackWindow(new BN(99)).accountsPartial({ admin: rando.publicKey, config: configPda }).signers([rando]).rpc(),
+      "ConstraintHasOne"
+    );
+    await expectErr(
+      program.methods.setBackWindow(new BN(0)).accountsPartial({ admin: admin.publicKey, config: configPda }).rpc(),
+      "InvalidBackWindow"
+    );
+    await program.methods.setBackWindow(new BN(BACK_WINDOW + 1)).accountsPartial({ admin: admin.publicKey, config: configPda }).rpc();
+    assert.equal((await program.account.config.fetch(configPda)).backWindow.toNumber(), BACK_WINDOW + 1);
+    await program.methods.setBackWindow(new BN(BACK_WINDOW)).accountsPartial({ admin: admin.publicKey, config: configPda }).rpc();
+  });
+
   it("refuses to link a handle without the real attestor", async () => {
     await expectErr(
       program.methods

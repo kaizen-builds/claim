@@ -13,10 +13,10 @@ Built for the Solana **Perps & Prediction Markets** hackathon (Dec 2026). Devnet
 | | |
 |---|---|
 | Program ID | `EGyGbeK6DwdfkemC5XjYNx5R36eKDHECRuf8n5rhmArr` |
-| Devnet | deploy pending: waiting on devnet SOL (see [Status](#status)) |
+| Devnet | [Program on Solana Explorer](https://explorer.solana.com/address/EGyGbeK6DwdfkemC5XjYNx5R36eKDHECRuf8n5rhmArr?cluster=devnet) · dUSDC mint [`6hosNzDz4Rffwi2NPSpHQUG4x4MkqH4TC9bKMxzs9YdW`](https://explorer.solana.com/address/6hosNzDz4Rffwi2NPSpHQUG4x4MkqH4TC9bKMxzs9YdW?cluster=devnet) |
 | IDL | [`idl/claim.json`](idl/claim.json) |
 | Generated client | [`app/src/claim-client`](app/src/claim-client) (Codama, Kit-native) |
-| Tests | 17 program tests (`anchor/tests`), 19-check app e2e and 8-check Blink e2e (`app/scripts`) |
+| Tests | 18 program tests (`anchor/tests`), 19-check app e2e and 8-check Blink e2e, both also run against devnet (`app/scripts`) |
 | CI | GitHub Actions: program build + tests, app lint + typecheck + build |
 
 ## Why it's different
@@ -80,6 +80,7 @@ flowchart LR
 | Instruction | Who | What |
 |---|---|---|
 | `initialize` | admin | sets mint, attestor, back window |
+| `set_back_window` | admin | sets the backing window for new claims (24h in production) |
 | `link_handle` | attestor | binds an X handle to a wallet; blocked while that handle has money locked |
 | `create_claim` | anyone | records the take, source, resolver, stake and deadline |
 | `back_claim` | linked author | locks the stake before `back_by` |
@@ -123,7 +124,7 @@ Every claim page has an Action API, so a `/c/<id>` link unfurls as a Blink in an
 anchor/   Anchor 1.1.2 workspace: programs/claim (Rust), tests/claim.ts
 idl/      Anchor IDL (source of truth for the client)
 app/      Next.js 16 app: pages, API routes (Actions, faucet, link), Codama client in src/claim-client
-app/scripts/  bootstrap (mint + config), seed (DEMO claims), e2e + e2e-actions, codama
+app/scripts/  bootstrap (mint + config), set-window, seed (DEMO claims), e2e + e2e-actions, codama
 PLAN.md   Scope, schedule, demo script, risks
 ```
 
@@ -153,16 +154,18 @@ Everything in this repo was written from scratch between Dec 2 and Dec 8, 2026. 
 
 ## Status
 
-- [x] Program: 9 instructions, 17 tests passing on a local validator
+- [x] Program: 10 instructions, 18 tests passing on a local validator
 - [x] Re-link lock: a handle with money locked can't be moved to another wallet
 - [x] IDL + generated Kit client
 - [x] Wallet connect (Wallet Standard via Kit: Phantom, Solflare, Backpack…), create / claim / profile pages on the real program
 - [x] dUSDC faucet + demo handle linking (server-attested, labelled demo)
 - [x] Blinks for Back and Fade, verified by signing the Action's transaction end to end
 - [x] Card image (Blink icon + receipt)
-- [ ] Devnet deploy (waiting on devnet SOL; public RPC airdrops are closed)
+- [x] Deployed to devnet; e2e (19 checks) and Blink e2e (8 checks) pass against it
 - [ ] Resolver console, receipt download/share flow, Vercel deploy
 
 ## License
 
 MIT
+
+Claims whose handle starts with `demo_` are labelled DEMO seed data. Handles starting with `e2e_` are automated test claims created by `npm run e2e`; they stay on-chain but are hidden from the feed.

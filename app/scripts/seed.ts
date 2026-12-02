@@ -1,6 +1,6 @@
 // Seeds clearly-labelled DEMO claims (handles start with "demo_") so the feed isn't empty.
 // Every claim is a real on-chain account; the handles and takes are made up.
-// Usage: RPC_URL=... CLUSTER=localnet npx tsx scripts/seed.ts        (create)
+// Usage: RPC_URL=... npx tsx scripts/seed.ts        (create)
 //        RPC_URL=... CLUSTER=localnet npx tsx scripts/seed.ts stamp  (stamp lapsed demo claims)
 import {
   address, appendTransactionMessageInstructions, createKeyPairSignerFromBytes, createSolanaRpc, createSolanaRpcSubscriptions,
@@ -66,9 +66,10 @@ async function main() {
   };
 
   // Lapses (no one backs it): becomes "wouldn't back it" after the window.
-  await create("demo_carol", "This memecoin does 10x by Friday. Screenshot this.", "Birdeye price at 00:00 UTC, Friday", 100, dec31);
-  // Waiting on the author.
-  await create("demo_bob", "SOL above $300 by Dec 31. Not even close.", "Pyth SOL/USD at 23:59 UTC, Dec 31 2026", 25, dec31);
+  if (!process.env.SEED_EXTRA) await create("demo_carol", "This memecoin does 10x by Friday. Screenshot this.", "Birdeye price at 00:00 UTC, Friday", 100, dec31);
+  // Waiting on the author (SEED_EXTRA=1 adds only this one).
+  await create(process.env.SEED_EXTRA ? "demo_erin" : "demo_bob", "SOL above $300 by Dec 31. Not even close.", "Pyth SOL/USD at 23:59 UTC, Dec 31 2026", 25, dec31);
+  if (process.env.SEED_EXTRA) return;
   // Backed and faded.
   const alice = await generateKeyPairSigner();
   const [f1, f2] = [await generateKeyPairSigner(), await generateKeyPairSigner()];

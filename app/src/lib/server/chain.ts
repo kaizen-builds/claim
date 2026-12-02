@@ -60,6 +60,7 @@ export async function listClaims(): Promise<ClaimView[]> {
   const dec = getClaimDecoder();
   return accounts
     .map((a) => toView(a.pubkey, dec.decode(getBase64Encoder().encode(a.account.data[0]))))
+    .filter((c) => !c.handle.startsWith("e2e_")) // automated test claims, kept off the public feed
     .sort((a, b) => b.id - a.id);
 }
 
@@ -90,7 +91,7 @@ export async function getProfile(handle: string): Promise<ProfileView | null> {
 /** Cluster time (what the program's Clock sees), falling back to wall time. */
 export async function chainNow(): Promise<number> {
   try {
-    const slot = await rpc.getSlot().send();
+    const slot = await rpc.getSlot({ commitment: "confirmed" }).send();
     const t = await rpc.getBlockTime(slot).send();
     if (t !== null) return Number(t);
   } catch {}

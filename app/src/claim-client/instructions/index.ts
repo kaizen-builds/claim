@@ -15,3 +15,4 @@ export * from "./fade";
 export * from "./initialize";
 export * from "./linkHandle";
 export * from "./resolve";
+export * from "./setBackWindow";

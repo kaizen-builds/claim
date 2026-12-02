@@ -3,12 +3,13 @@
 // (faucet, demo handle link) and the rendered pages.
 // Usage: APP_URL=http://localhost:3311 RPC_URL=http://127.0.0.1:8899 npx tsx scripts/e2e.ts
 import {
-  address, airdropFactory, appendTransactionMessageInstructions, createKeyPairSignerFromBytes, createSolanaRpc,
+  address, appendTransactionMessageInstructions, createKeyPairSignerFromBytes, createSolanaRpc,
   createSolanaRpcSubscriptions, createTransactionMessage, generateKeyPairSigner, getBase64Decoder, getUtf8Encoder,
   lamports, pipe, sendAndConfirmTransactionFactory, setTransactionMessageFeePayerSigner,
   setTransactionMessageLifetimeUsingBlockhash, signBytes, signTransactionMessageWithSigners, getSignatureFromTransaction,
   type Instruction, type KeyPairSigner, getProgramDerivedAddress, getU64Encoder,
 } from "@solana/kit";
+import { getTransferSolInstruction } from "@solana-program/system";
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
 import { readFileSync } from "node:fs";
 import {
@@ -24,7 +25,6 @@ const ws = (u: string) => { const x = new URL(u); x.protocol = x.protocol === "h
 const rpc = createSolanaRpc(RPC_URL);
 const rpcSubscriptions = createSolanaRpcSubscriptions(ws(RPC_URL));
 const sendAndConfirm = sendAndConfirmTransactionFactory({ rpc, rpcSubscriptions });
-const airdrop = airdropFactory({ rpc, rpcSubscriptions });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const env = Object.fromEntries(readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n").filter(Boolean).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const MINT = address(env.NEXT_PUBLIC_DUSDC_MINT);
@@ -51,17 +51,26 @@ const bal = async (owner: string) => Number((await rpc.getTokenAccountBalance(aw
 const claimPda = async (id: number) => (await getProgramDerivedAddress({ programAddress: CLAIM_PROGRAM_ADDRESS, seeds: [getUtf8Encoder().encode("claim"), getU64Encoder().encode(BigInt(id))] }))[0];
 const chainNow = async () => Number(await rpc.getBlockTime(await rpc.getSlot().send()).send());
 const waitChain = async (t: number) => { while ((await chainNow()) < t) await sleep(1000); };
-const page = async (path: string) => (await fetch(APP + path)).text();
+const page = async (path: string, expect?: string) => {
+  // devnet RPC nodes can lag a few seconds behind each other: poll briefly for the expected text
+  let t = "";
+  for (let i = 0; i < 15; i++) {
+    t = await (await fetch(APP + path)).text();
+    if (!expect || t.includes(expect)) break;
+    await sleep(2000);
+  }
+  return t;
+};
 
 async function main() {
   const ops = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(env.OPS_SECRET)));
   const [alice, f1, f2, creator] = await Promise.all([1, 2, 3, 4].map(() => generateKeyPairSigner()));
   const tag = Math.random().toString(36).slice(2, 6);
-  const authorHandle = `demo_a${tag}`;
-  const ghostHandle = `demo_g${tag}`;
+  const authorHandle = `e2e_a${tag}`;
+  const ghostHandle = `e2e_g${tag}`;
 
   console.log("faucet");
-  await airdrop({ recipientAddress: creator.address, lamports: lamports(1_000_000_000n), commitment: "confirmed" });
+  await send(ops, [getTransferSolInstruction({ source: ops, destination: creator.address, amount: lamports(30_000_000n) })]); // no airdrops on devnet
   for (const w of [alice, f1, f2]) {
     const r = await post("/api/faucet", { wallet: w.address });
     ok(r.status === 200 && r.json.dusdc === 100 && r.json.sol > 0, `faucet gave ${w.address.slice(0, 4)} 100 dUSDC + fee SOL`);
@@ -99,12 +108,12 @@ async function main() {
   ok(c.data.fadeTotal === 50_000_000n && c.data.faders === 2, "two faders matched the full stake");
   const relink = getBase64Decoder().decode(await signBytes(f1.keyPair.privateKey, getUtf8Encoder().encode(linkMessage(authorHandle, f1.address))));
   ok((await post("/api/link", { wallet: f1.address, handle: authorHandle, signature: relink })).status === 409, "handle with money locked can't be re-linked");
-  ok((await page(`/c/${id0}`)).includes("Backed"), "claim page shows Backed");
+  ok((await page(`/c/${id0}`, "Backed")).includes("Backed"), "claim page shows Backed");
 
   console.log(`waiting ~${backWindow}s for the back window`);
   await waitChain(Number(c.data.backBy));
   const [profileG] = await findProfilePda({ handle: ghostHandle });
-  ok((await page(`/c/${id0 + 1}`)).includes("Wouldn"), "lapsed claim page shows wouldn't back it");
+  ok((await page(`/c/${id0 + 1}`, "Wouldn")).includes("Wouldn"), "lapsed claim page shows wouldn't back it");
   await send(creator, [getExpireUnbackedInstruction({ profile: profileG, claim: await claimPda(id0 + 1) })]);
   ok((await fetchProfile(rpc, profileG)).data.unbacked === 1, `@${ghostHandle} stamped "wouldn't back it" on-chain`);
   ok((await page(`/u/${ghostHandle}`)).includes("wouldn"), "profile page shows the record");
@@ -116,7 +125,7 @@ async function main() {
   await send(f2, [await getClaimPayoutInstructionAsync({ fader: f2, claim: await claimPda(id0), faderToken: await ata(f2.address), mint: MINT })]);
   await send(alice, [await getClaimAuthorPayoutInstructionAsync({ author: alice, profile: profileA, claim: await claimPda(id0), authorToken: await ata(alice.address), mint: MINT })]);
   ok((await bal(f1.address)) === 120 && (await bal(f2.address)) === 130 && (await bal(alice.address)) === 50, "payouts: faders 2x (120, 130), author keeps 50");
-  ok((await page(`/c/${id0}`)).includes("Backed and wrong"), "claim page shows Backed and wrong");
+  ok((await page(`/c/${id0}`, "Backed and wrong")).includes("Backed and wrong"), "claim page shows Backed and wrong");
   console.log(`\n${passed} checks passed`);
   process.exit(0);
 }

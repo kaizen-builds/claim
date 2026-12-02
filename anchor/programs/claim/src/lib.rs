@@ -21,6 +21,10 @@ pub mod claim {
         instructions::initialize::handle_initialize(ctx, back_window, attestor)
     }
 
+    pub fn set_back_window(ctx: Context<SetBackWindow>, back_window: i64) -> Result<()> {
+        instructions::set_back_window::handle_set_back_window(ctx, back_window)
+    }
+
     pub fn link_handle(ctx: Context<LinkHandle>, handle: String) -> Result<()> {
         instructions::link_handle::handle_link_handle(ctx, handle)
     }

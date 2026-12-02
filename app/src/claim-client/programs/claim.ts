@@ -58,6 +58,7 @@ import {
   getInitializeInstructionAsync,
   getLinkHandleInstructionAsync,
   getResolveInstruction,
+  getSetBackWindowInstructionAsync,
   parseBackClaimInstruction,
   parseClaimAuthorPayoutInstruction,
   parseClaimPayoutInstruction,
@@ -67,6 +68,7 @@ import {
   parseInitializeInstruction,
   parseLinkHandleInstruction,
   parseResolveInstruction,
+  parseSetBackWindowInstruction,
   type BackClaimAsyncInput,
   type ClaimAuthorPayoutAsyncInput,
   type ClaimPayoutAsyncInput,
@@ -84,7 +86,9 @@ import {
   type ParsedInitializeInstruction,
   type ParsedLinkHandleInstruction,
   type ParsedResolveInstruction,
+  type ParsedSetBackWindowInstruction,
   type ResolveInput,
+  type SetBackWindowAsyncInput,
 } from "../instructions";
 import {
   findConfigPda,
@@ -263,6 +267,7 @@ export enum ClaimInstruction {
   Initialize,
   LinkHandle,
   Resolve,
+  SetBackWindow,
 }
 
 export function identifyClaimInstruction(
@@ -368,6 +373,17 @@ export function identifyClaimInstruction(
   ) {
     return ClaimInstruction.Resolve;
   }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([113, 90, 107, 29, 246, 4, 89, 159]),
+      ),
+      0,
+    )
+  ) {
+    return ClaimInstruction.SetBackWindow;
+  }
   throw new SolanaError(
     SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_INSTRUCTION,
     { instructionData: data, programName: "claim" },
@@ -403,7 +419,10 @@ export type ParsedClaimInstruction<
     } & ParsedLinkHandleInstruction<TProgram>)
   | ({
       instructionType: ClaimInstruction.Resolve;
-    } & ParsedResolveInstruction<TProgram>);
+    } & ParsedResolveInstruction<TProgram>)
+  | ({
+      instructionType: ClaimInstruction.SetBackWindow;
+    } & ParsedSetBackWindowInstruction<TProgram>);
 
 export function parseClaimInstruction<TProgram extends string>(
   instruction: Instruction<TProgram> & InstructionWithData<ReadonlyUint8Array>,
@@ -471,6 +490,13 @@ export function parseClaimInstruction<TProgram extends string>(
       return {
         instructionType: ClaimInstruction.Resolve,
         ...parseResolveInstruction(instruction),
+      };
+    }
+    case ClaimInstruction.SetBackWindow: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: ClaimInstruction.SetBackWindow,
+        ...parseSetBackWindowInstruction(instruction),
       };
     }
     default:
@@ -545,6 +571,11 @@ export type ClaimPluginInstructions = {
     input: ResolveInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getResolveInstruction> & SelfPlanAndSendFunctions;
+  setBackWindow: (
+    input: SetBackWindowAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getSetBackWindowInstructionAsync> &
+    SelfPlanAndSendFunctions;
 };
 
 export type ClaimPluginPdas = {
@@ -643,6 +674,14 @@ export function claimProgram(
             addSelfPlanAndSendFunctions(
               client,
               getResolveInstruction(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          setBackWindow: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSetBackWindowInstructionAsync(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),

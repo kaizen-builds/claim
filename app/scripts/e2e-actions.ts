@@ -2,8 +2,8 @@
 // transaction like a wallet would, and the fade lands on-chain.
 // Usage: APP_URL=http://localhost:3311 RPC_URL=http://127.0.0.1:8899 CLAIM_ID=<backed claim id> npx tsx scripts/e2e-actions.ts
 import {
-  airdropFactory, createSolanaRpc, createSolanaRpcSubscriptions, generateKeyPairSigner, getBase64Encoder,
-  getTransactionDecoder, lamports, signTransaction, getSignatureFromTransaction, getBase64EncodedWireTransaction,
+  createSolanaRpc, createSolanaRpcSubscriptions, generateKeyPairSigner, getBase64Encoder,
+  getTransactionDecoder, signTransaction, getSignatureFromTransaction, getBase64EncodedWireTransaction,
 } from "@solana/kit";
 
 const APP = process.env.APP_URL ?? "http://localhost:3311";
@@ -11,13 +11,12 @@ const RPC_URL = process.env.RPC_URL ?? "http://127.0.0.1:8899";
 const ID = process.env.CLAIM_ID!;
 const ws = (u: string) => { const x = new URL(u); x.protocol = x.protocol === "https:" ? "wss:" : "ws:"; if (x.port) x.port = String(Number(x.port) + 1); return x.toString(); };
 const rpc = createSolanaRpc(RPC_URL);
-const rpcSubscriptions = createSolanaRpcSubscriptions(ws(RPC_URL));
+const rpcSubscriptions = createSolanaRpcSubscriptions(ws(RPC_URL)); void rpcSubscriptions;
 let passed = 0;
 const ok = (c: unknown, m: string) => { if (!c) throw new Error("FAIL: " + m); passed++; console.log("  ✔", m); };
 
 async function main() {
   const fader = await generateKeyPairSigner();
-  await airdropFactory({ rpc, rpcSubscriptions })({ recipientAddress: fader.address, lamports: lamports(200_000_000n), commitment: "confirmed" });
   const f = await fetch(`${APP}/api/faucet`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: fader.address }) });
   ok(f.ok, "fader got test dUSDC");
 
