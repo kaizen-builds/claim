@@ -17,3 +17,4 @@ test-run.log
 
 # cached X profile lookups (24h TTL)
 .x-profile-cache.json
+.vercel

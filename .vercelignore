@@ -1,0 +1,15 @@
+.ledger-local
+keys
+*.log
+.env*
+!.env.example
+.vercel
+node_modules
+app/node_modules
+app/.next
+anchor/target
+anchor/.anchor
+anchor/test-ledger
+shots
+.bot-state.json
+.x-profile-cache.json
