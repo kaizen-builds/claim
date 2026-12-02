@@ -27,6 +27,8 @@ const AUTO_NOTE = "The resolver reads this public source right after the deadlin
 const TEMPLATES: Tpl[] = [
   { id: "price", group: "crypto", name: "Price", note: "Pyth settles this on-chain. Nobody decides by hand.",
     fields: [{ k: "asset", label: "Asset", type: "select", options: FEEDS.map((f) => [f.symbol, f.name]) }, OP, { k: "value", label: "Price (USD)", ph: "400", mono: true }, DATE] },
+  { id: "custom", group: "crypto", name: "Custom", note: "The resolver checks the source or proof link by hand after the deadline. The receipt shows it.",
+    fields: [{ k: "claim", label: "What will be true", ph: "The announcement is published by the deadline", type: "area", wide: true }, { k: "proof", label: "Source or proof link", ph: "https://…", wide: true, mono: true }, DATE] },
   { id: "mcap", group: "crypto", name: "Market cap", note: AUTO_NOTE + " Source: CoinGecko.",
     fields: [{ k: "id", label: "CoinGecko id", ph: "solana", mono: true }, OP, { k: "value", label: "Market cap (USD)", ph: "50B", mono: true }, DATE] },
   { id: "tvl", group: "crypto", name: "TVL", note: AUTO_NOTE + " Source: DefiLlama.",
@@ -50,6 +52,8 @@ const TEMPLATES: Tpl[] = [
 const GROUPS: [string, string][] = [["crypto", "Crypto"], ["chain", "On-chain"], ["dev", "Dev / AI"], ["social", "Social & news"]];
 const POST_URL = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d+)/;
 const inDays = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10);
+// Extra sources (mcap, TVL, on-chain, GitHub, X metrics) stay in this file and show when NEXT_PUBLIC_ALL_TEMPLATES=1.
+export const ALL_TEMPLATES = process.env.NEXT_PUBLIC_ALL_TEMPLATES === "1";
 const lab = "text-sm font-medium text-muted";
 
 export function Templates({ onApply }: { onApply: (d: TemplateDraft) => void }) {
@@ -58,7 +62,8 @@ export function Templates({ onApply }: { onApply: (d: TemplateDraft) => void }) 
   const [v, setV] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const tpl = TEMPLATES.find((t) => t.id === id) ?? null;
+  const visible = ALL_TEMPLATES ? TEMPLATES : TEMPLATES.filter((t) => t.id === "price" || t.id === "custom");
+  const tpl = visible.find((t) => t.id === id) ?? null;
 
   useEffect(() => {
     // Dates default on the client only, so the page stays prerenderable.
@@ -96,12 +101,12 @@ export function Templates({ onApply }: { onApply: (d: TemplateDraft) => void }) 
       if (!val) return setErr("Use a number like 100K.");
       return onApply({ text: `This post gets ${fmtCount(val)}+ views by ${fmtShortDate(v.date)} (UTC)`, deadline: end, manual: { kind: "views", evidenceUrl: `https://x.com/${m[1]}/status/${m[2]}` } });
     }
-    if (tpl.id === "news") {
+    if (tpl.id === "news" || tpl.id === "custom") {
       const claim = (v.claim ?? "").trim();
       const proof = (v.proof ?? "").trim();
       if (claim.length < 8) return setErr("Say what will be true.");
       if (!/^https?:\/\/\S+$/.test(proof)) return setErr("Add a proof link that starts with https://");
-      return onApply({ text: `${claim.slice(0, 220)}${on}`, deadline: end, manual: { kind: "news", evidenceUrl: proof } });
+      return onApply({ text: `${claim.slice(0, 220)}${on}`, deadline: end, manual: { kind: tpl.id === "custom" ? "custom" : "news", evidenceUrl: proof } });
     }
 
     // Auto-settle sources: check the input against the live source first, so typos fail here and not at settlement.
@@ -147,8 +152,14 @@ export function Templates({ onApply }: { onApply: (d: TemplateDraft) => void }) 
     <div className="space-y-4 border-t border-border pt-5">
       <div>
         <p className={lab}>Or start from a template</p>
-        <div className="mt-2 flex flex-wrap gap-2">{GROUPS.map(([g, name]) => chip(group === g, name, () => pick(g)))}</div>
-        {group && <div className="mt-2 flex flex-wrap gap-2">{TEMPLATES.filter((t) => t.group === group).map((t) => chip(id === t.id, t.name, () => choose(t)))}</div>}
+        {ALL_TEMPLATES ? (
+          <>
+            <div className="mt-2 flex flex-wrap gap-2">{GROUPS.map(([g, name]) => chip(group === g, name, () => pick(g)))}</div>
+            {group && <div className="mt-2 flex flex-wrap gap-2">{visible.filter((t) => t.group === group).map((t) => chip(id === t.id, t.name, () => choose(t)))}</div>}
+          </>
+        ) : (
+          <div className="mt-2 flex flex-wrap gap-2">{visible.map((t) => chip(id === t.id, t.name, () => choose(t)))}</div>
+        )}
       </div>
       {tpl && (
         <div className="space-y-4 rounded-2xl bg-tag/60 p-4">

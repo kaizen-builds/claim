@@ -1,9 +1,9 @@
 // Claims with no free data source (X post counts and views, news) settle by hand from an evidence link,
 // and the program stores that as plain text in the claim's `source`. These helpers write and read that text.
-export type MetricKind = "posts" | "views" | "news";
+export type MetricKind = "posts" | "views" | "news" | "custom";
 
 const PREFIX = "Resolver";
-const evidenceRe = /^Resolver \((posts|views|news)\) · manual · evidence: (https?:\/\/\S+)$/;
+const evidenceRe = /^Resolver \((posts|views|news|custom)\) · manual · evidence: (https?:\/\/\S+)$/;
 
 export function metricSource(kind: MetricKind, evidenceUrl: string) {
   return `${PREFIX} (${kind}) · manual · evidence: ${evidenceUrl.trim().slice(0, 140)}`;

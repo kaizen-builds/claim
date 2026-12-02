@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { client } from "@/app/providers";
 import { CLUSTER } from "@/lib/solana";
-import { closeWalletModal, KNOWN_WALLETS, openWalletModal, useWalletModalOpen } from "@/lib/walletModal";
+import { closeWalletModal, listWalletRows, openWalletModal, readRecentWallet, useWalletModalOpen, writeRecentWallet } from "@/lib/walletModal";
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const isMobileUA = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -22,7 +22,7 @@ function DevnetBadge({ className = "" }: { className?: string }) {
 
 function Tile({ name, tint, icon }: { name: string; tint: string; icon?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  if (icon) return <img src={icon} alt="" className="h-10 w-10 rounded-xl" />;
+  if (icon) return <img src={icon} alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-white object-cover" />;
   return (
     <span className="grid h-10 w-10 place-items-center rounded-xl font-semibold text-white" style={{ background: tint }} aria-hidden>
       {name[0]}
@@ -30,7 +30,7 @@ function Tile({ name, tint, icon }: { name: string; tint: string; icon?: string 
   );
 }
 
-/** The wallet sheet: Phantom, Solflare and Backpack first, then any other Wallet Standard wallet found. */
+/** The wallet sheet: detected first, then Phantom, Solflare and Backpack; a few more sit under More wallets. */
 function WalletModal() {
   const open = useWalletModalOpen();
   const wallets = useWallets(client);
@@ -40,38 +40,56 @@ function WalletModal() {
   const [pending, setPending] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [recentId, setRecentId] = useState<string | null>(null);
   const first = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMobile(isMobileUA());
+    setRecentId(readRecentWallet());
   }, []);
   useEffect(() => {
     if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeWalletModal();
     window.addEventListener("keydown", onKey);
     first.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [open]);
   useEffect(() => {
-    // Close once a wallet is connected.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (open && connected) { closeWalletModal(); setPending(null); setErr(null); }
+    if (open && connected) {
+      closeWalletModal();
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setPending(null);
+      setErr(null);
+      /* eslint-enable react-hooks/set-state-in-effect */
+    }
   }, [open, connected]);
+  useEffect(() => {
+    if (!open) {
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setMoreOpen(false);
+      setErr(null);
+      /* eslint-enable react-hooks/set-state-in-effect */
+    }
+  }, [open]);
 
-  if (!open) return null;
-
-  const detected = KNOWN_WALLETS.map((k) => ({ k, w: wallets.find((w) => k.match.test(w.name)) }));
-  const others = wallets.filter((w) => !KNOWN_WALLETS.some((k) => k.match.test(w.name)));
+  const detected = wallets.map((w) => ({ name: w.name, icon: w.icon }));
+  const { primary, more } = listWalletRows({ detected, recentId });
   const here = typeof window !== "undefined" ? window.location.href : "";
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const noneInjected = wallets.length === 0;
+  const shown = moreOpen ? [...primary, ...more] : primary;
 
-  async function go(w: UiWallet) {
+  async function go(w: UiWallet, id: string) {
     setErr(null);
-    setPending(w.name);
+    setPending(id);
     try {
       await connect(w);
+      writeRecentWallet(id);
+      setRecentId(id);
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
       setErr(/reject|denied|cancel/i.test(m) ? `${w.name} didn't approve the request. Try again when you're ready.` : `Couldn't connect to ${w.name}. Open it, make sure it's on ${CLUSTER}, and try again.`);
@@ -80,13 +98,15 @@ function WalletModal() {
     }
   }
 
-  const row = "flex w-full items-center gap-3.5 rounded-2xl border border-border bg-white px-4 py-3 text-left transition hover:border-primary/40 hover:bg-[#F7F8FF] disabled:opacity-60";
+  const rowCls = "flex w-full items-center gap-3.5 rounded-2xl border border-border bg-white px-3.5 py-2.5 text-left transition hover:border-primary/40 hover:bg-[#F7F8FF] disabled:opacity-60";
+
+  if (!open) return null;
 
   // Portal to <body>: the header has a backdrop filter, which would otherwise trap `fixed` inside the bar.
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Connect a wallet">
       <button aria-label="Close" onClick={closeWalletModal} className="absolute inset-0 bg-[#0C0D14]/45 backdrop-blur-[2px]" />
-      <div className="relative w-full max-w-md animate-[sheet_.32s_cubic-bezier(.2,.8,.2,1)] rounded-t-[1.75rem] border border-border bg-cream px-5 pb-7 pt-5 shadow-[0_-30px_80px_-30px_rgba(12,13,20,0.5)] sm:rounded-[1.75rem] sm:px-7 sm:pt-6">
+      <div className="relative flex max-h-[min(40rem,92dvh)] w-full max-w-md flex-col animate-[sheet_.32s_cubic-bezier(.2,.8,.2,1)] rounded-t-[1.75rem] border border-border bg-cream px-5 pb-6 pt-5 shadow-[0_-30px_80px_-30px_rgba(12,13,20,0.5)] sm:rounded-[1.75rem] sm:px-7 sm:pt-6">
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border sm:hidden" />
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -96,55 +116,74 @@ function WalletModal() {
           <DevnetBadge className="mt-1 shrink-0" />
         </div>
 
-        <ul className="mt-5 space-y-2.5">
-          {detected.map(({ k, w }, i) => (
-            <li key={k.id}>
-              {w ? (
-                <button ref={i === 0 ? first : undefined} className={row} disabled={pending !== null || status === "connecting"} onClick={() => go(w)}>
-                  <Tile name={k.name} tint={k.tint} icon={w.icon} />
-                  <span className="flex-1 text-[16px] font-semibold tracking-[-0.01em]">{k.name}</span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary">{pending === k.name ? "Opening…" : "Detected"}</span>
-                </button>
-              ) : mobile && noneInjected ? (
-                <a className={row} href={k.browse(here, origin)}>
-                  <Tile name={k.name} tint={k.tint} />
-                  <span className="flex-1">
-                    <span className="block text-[16px] font-semibold tracking-[-0.01em]">{k.name}</span>
-                    <span className="block text-[13px] text-muted">Open Claim inside {k.name}</span>
-                  </span>
-                  <span aria-hidden className="text-muted">↗</span>
-                </a>
-              ) : (
-                <a className={row} href={k.install} target="_blank" rel="noreferrer">
-                  <Tile name={k.name} tint={k.tint} />
-                  <span className="flex-1">
-                    <span className="block text-[16px] font-semibold tracking-[-0.01em]">{k.name}</span>
-                    <span className="block text-[13px] text-muted">Not detected. Get it</span>
-                  </span>
-                  <span aria-hidden className="text-muted">↗</span>
-                </a>
-              )}
-            </li>
-          ))}
-          {others.map((w) => (
-            <li key={w.name}>
-              <button className={row} disabled={pending !== null} onClick={() => go(w)}>
-                <Tile name={w.name} tint="#9AA1B5" icon={w.icon} />
-                <span className="flex-1 text-[16px] font-semibold tracking-[-0.01em]">{w.name}</span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-primary">{pending === w.name ? "Opening…" : "Detected"}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
 
-        {err && <p role="alert" className="mt-4 rounded-xl bg-no-bg px-3.5 py-2.5 text-sm text-no-fg">{err}</p>}
+        <ul className="mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pr-0.5">
+          {shown.map((r, i) => {
+            const badge = pending === r.id ? "Opening…" : r.recent ? "Recent" : r.detected ? "Detected" : null;
+            const inner = (
+              <>
+                <Tile name={r.name} tint={r.tint} icon={r.icon} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-semibold tracking-[-0.01em]">{r.name}</span>
+                  {!r.detected && mobile && r.browse && <span className="block text-[13px] text-muted">Open Claim inside {r.name}</span>}
+                </span>
+                {badge ? (
+                  <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-primary">{badge}</span>
+                ) : (
+                  <span aria-hidden className="shrink-0 text-muted">↗</span>
+                )}
+              </>
+            );
+            return (
+              <li key={r.id}>
+                {r.detected && r.detectedWallet ? (
+                  <button
+                    ref={i === 0 ? first : undefined}
+                    className={rowCls}
+                    disabled={pending !== null || status === "connecting"}
+                    onClick={() => {
+                      const w = wallets.find((x) => x.name === r.detectedWallet!.name);
+                      if (w) void go(w, r.id);
+                    }}
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  <a
+                    className={rowCls}
+                    href={mobile && r.browse ? r.browse(here, origin) : r.install}
+                    target={mobile && r.browse ? undefined : "_blank"}
+                    rel="noreferrer"
+                  >
+                    {inner}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+                  </ul>
+
+        {more.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((o) => !o)}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[14px] font-semibold text-primary hover:bg-tag"
+          >
+            {moreOpen ? "Fewer wallets" : "More wallets"}
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted">{more.length}</span>
+            <span aria-hidden className={`inline-block text-muted transition ${moreOpen ? "rotate-180" : ""}`}>▾</span>
+          </button>
+        )}
+
+        {err && <p role="alert" className="mt-3 rounded-xl bg-no-bg px-3.5 py-2.5 text-sm text-no-fg">{err}</p>}
         {mobile && noneInjected && (
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">
+          <p className="mt-3 text-[13.5px] leading-relaxed text-muted">
             On a phone, tap your wallet to reopen this page inside its built-in browser, then connect. Switch the wallet to {CLUSTER} first.
           </p>
         )}
         {!mobile && noneInjected && (
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted">No wallet extension found yet. Install one, switch it to {CLUSTER}, then reload.</p>
+          <p className="mt-3 text-[13.5px] leading-relaxed text-muted">No wallet extension found yet. Install one, switch it to {CLUSTER}, then reload.</p>
         )}
       </div>
     </div>,

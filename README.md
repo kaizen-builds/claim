@@ -147,10 +147,10 @@ is checkable at all. Price terms are then re-derived by rules and only accepted 
 
 ## Wallet and tagging without copy-paste
 
-**Wallet.** One Connect wallet sheet (header, claim page, new-claim form) built on Wallet Standard, so Phantom,
-Solflare, Backpack and any other standard wallet show up on their own. Connected state shows the address, a devnet
-badge, copy and disconnect. On a phone with no injected wallet the sheet offers deep links that reopen the site inside
-the Phantom, Solflare or Backpack in-app browser.
+**Wallet.** One Connect wallet sheet (header, claim page, new-claim form) built on Wallet Standard. Detected wallets
+sit first, then Phantom, Solflare and Backpack, with a few more under More wallets, each with its official mark. A
+wallet that isn't in the browser links to its install page, or on a phone to reopen this site inside its in-app
+browser. Connected state shows the address, a devnet badge, copy and disconnect.
 
 **Getting a post in, free, no X API:**
 
@@ -168,8 +168,9 @@ Link parsing is covered by `npm run test:links`.
 
 ## Templates and free auto-settle sources
 
-On `/new`, claims can start from a template, grouped Crypto (price, market cap, TVL), On-chain (token supply, SOL or
-token balance), Dev / AI (GitHub stars) and Social & news (X post counts, post views, news with a proof link).
+On `/new`, claims can start from a Price template (Pyth, on-chain) or a Custom template (the resolver settles from a
+proof link). Further templates — market cap, TVL, on-chain balances, GitHub stars, X post counts and views — stay in
+the code and appear when `NEXT_PUBLIC_ALL_TEMPLATES=1`.
 
 - **Price** settles on-chain from Pyth: the program checks the price itself.
 - **Market cap** (CoinGecko), **TVL** (DefiLlama), **GitHub stars**, **token supply and balances** (Solana RPC, devnet or

@@ -339,7 +339,7 @@ export function NewClaimForm() {
                 <span className={label}>Evidence link</span>
                 <input className={`${field} font-mono text-sm`} placeholder="https://…" value={evidence} onChange={(e) => setEvidence(e.target.value)} />
                 <span className="mt-1 block text-sm text-muted">
-                  No free oracle covers this, so a person settles it by hand from this link: {metricKind === "news" ? "the announcement or source" : metricKind === "posts" ? "the profile" : "the post"}{metricKind === "news" ? "" : " or a screenshot of the count"}. It shows on the receipt.
+                  No free oracle covers this, so a person settles it by hand from this link: {metricKind === "posts" ? "the profile" : metricKind === "views" ? "the post or a screenshot of the count" : "the announcement or source"}. It shows on the receipt.
                 </span>
               </label>
             ) : (
