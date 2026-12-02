@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ClaimActions } from "@/components/ClaimActions";
 import { Avatar, DemoTag, StanceBar, StatusPill, VerifiedMark } from "@/components/ClaimCard";
+import { AutoReceipt, MetricReceipt } from "@/components/MetricReceipt";
 import { ShareClaim } from "@/components/ShareClaim";
 import { BorderBeam } from "@/components/fx";
 import { Footer, Header } from "@/components/Header";
@@ -12,6 +13,8 @@ import { chainNow, getClaim, getProfile } from "@/lib/server/chain";
 import { resolveXProfile } from "@/lib/server/xProfile";
 import { explorerAddress, fmtUsdc } from "@/lib/solana";
 import { phaseOf } from "@/lib/view";
+import { parseSpec } from "@/lib/sources";
+import { parseMetricSource } from "@/lib/xmetric";
 
 async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
   await connection();
@@ -21,6 +24,9 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
   if (!claim) notFound();
   const [profile, now, xProfile] = await Promise.all([getProfile(claim.handle), chainNow(), resolveXProfile(claim.handle)]);
   const phase = phaseOf(claim, now);
+  const metric = parseMetricSource(claim.source);
+  const autoSpec = parseSpec(claim.source);
+  const xAuto = !!process.env.X_BEARER_TOKEN?.trim();
 
   return (
     <>
@@ -67,6 +73,10 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
           <dd className="mt-1 text-foreground">
             {claim.price ? (
               <>Pyth {claim.price.pair}, automatically. Must be {claim.price.above ? "above" : "below"} <span className="font-mono">${claim.price.threshold}</span> at the deadline.</>
+            ) : autoSpec ? (
+              <AutoReceipt spec={autoSpec} />
+            ) : metric ? (
+              <MetricReceipt metric={metric} auto={xAuto} />
             ) : claim.source}
           </dd>
         </div>

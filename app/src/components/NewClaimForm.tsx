@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { fetchConfig, findConfigPda, getCreateClaimInstructionAsync, getCreatePriceClaimInstructionAsync } from "@/claim-client";
 import { client } from "@/app/providers";
+import { Templates, type TemplateDraft } from "@/components/Templates";
+import { AUTO_LABEL, checkUrl, fmtNum, type AutoSpec } from "@/lib/sources";
+import { metricSource, type MetricKind } from "@/lib/xmetric";
 import { ConnectWalletButton } from "@/components/WalletButton";
 import { FEEDS, feedBySymbol, priceSource, toFixedPoint } from "@/lib/feeds";
 import { DUSDC_MINT, RESOLVER, findClaimPda } from "@/lib/solana";
@@ -32,6 +35,10 @@ export function NewClaimForm() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [manual, setManual] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [evidence, setEvidence] = useState<string | null>(null);
+  const [metricKind, setMetricKind] = useState<MetricKind>("posts");
+  const [tplApplied, setTplApplied] = useState(false);
+  const [auto, setAuto] = useState<{ source: string; spec: AutoSpec; now: number } | null>(null);
 
   const [handle, setHandle] = useState("");
   const [text, setText] = useState("");
@@ -103,6 +110,9 @@ export function NewClaimForm() {
         return;
       }
       const d = j.draft as Draft;
+      setEvidence(null);
+      setAuto(null);
+      setTplApplied(false);
       setDraft(d);
       setNeedText(false);
       setQuote(j.post ? { url: j.post.url, handle: j.handle, text: j.post.text || pasted || "", name: j.post.name } : { url: "", handle: null, text: val, name: null });
@@ -133,7 +143,7 @@ export function NewClaimForm() {
   const resolvesAt = Math.floor(new Date(deadline).getTime() / 1000);
   const stakeNum = Number(stake);
   const textBytes = new TextEncoder().encode(text).length;
-  const sourceText = kind === "price" ? priceSource(feed) : source.trim();
+  const sourceText = kind === "price" ? priceSource(feed) : auto ? auto.source : evidence !== null ? (/^https?:\/\/\S+$/.test(evidence.trim()) ? metricSource(metricKind, evidence) : "") : source.trim();
   const problems = [
     !HANDLE.test(h) && "Add the author's X handle.",
     (text.trim().length === 0 || textBytes > 280) && "The claim needs 1–280 characters.",
@@ -167,6 +177,29 @@ export function NewClaimForm() {
   }
 
   const showFields = draft !== null || manual;
+
+  function applyTemplate(m: TemplateDraft) {
+    setTplApplied(true);
+    setDraft(null);
+    setManual(true);
+    setNeedText(false);
+    setError(null);
+    setText(m.text);
+    setDeadline(toLocalInput(m.deadline));
+    setStake("25");
+    setEvidence(m.manual?.evidenceUrl ?? null);
+    setAuto(m.auto ?? null);
+    if (m.manual) setMetricKind(m.manual.kind);
+    setQuote(m.manual ? { url: m.manual.evidenceUrl, handle: null, text: "", name: null } : m.auto ? { url: checkUrl(m.auto.spec), handle: null, text: "", name: null } : null);
+    if (m.price) {
+      setKind("price");
+      setSymbol(m.price.symbol);
+      setAbove(m.price.above);
+      setThreshold(m.price.threshold);
+    } else {
+      setKind("other");
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -213,6 +246,14 @@ export function NewClaimForm() {
           )}
         </div>
       </section>
+
+      {!draft && !tplApplied && <Templates onApply={applyTemplate} />}
+      {tplApplied && !draft && (
+        <p className="text-sm text-muted">
+          Started from a template.{" "}
+          <button type="button" onClick={() => setTplApplied(false)} className="underline underline-offset-4 hover:text-foreground">Pick another</button>
+        </p>
+      )}
 
       {quote?.text && (
         <figure className="glass rounded-2xl px-5 py-4">
@@ -283,6 +324,25 @@ export function NewClaimForm() {
               </p>
             </div>
           ) : (
+            auto ? (
+              <div className="space-y-1.5">
+                <p className="text-[15px] leading-relaxed text-foreground">
+                  {AUTO_LABEL[auto.spec.type]} is read right after the deadline.{" "}
+                  <span className="text-muted">Now: <span className="font-mono">{fmtNum(auto.now, auto.spec.type === "mcap" || auto.spec.type === "tvl")}</span></span>
+                </p>
+                <p className="text-sm text-muted">
+                  Unlike a Pyth price, the program can&apos;t check this itself. The resolver{RESOLVER ? ` (${RESOLVER.slice(0, 4)}…${RESOLVER.slice(-4)})` : ""} reads the public source, signs the result and records the link. <a className="underline" href={checkUrl(auto.spec)} target="_blank" rel="noreferrer">Check it yourself</a>.
+                </p>
+              </div>
+            ) : evidence !== null ? (
+              <label className="block">
+                <span className={label}>Evidence link</span>
+                <input className={`${field} font-mono text-sm`} placeholder="https://…" value={evidence} onChange={(e) => setEvidence(e.target.value)} />
+                <span className="mt-1 block text-sm text-muted">
+                  No free oracle covers this, so a person settles it by hand from this link: {metricKind === "news" ? "the announcement or source" : metricKind === "posts" ? "the profile" : "the post"}{metricKind === "news" ? "" : " or a screenshot of the count"}. It shows on the receipt.
+                </span>
+              </label>
+            ) : (
             <label className="block">
               <span className={label}>What settles it</span>
               <input className={field} placeholder="Official announcement on the project blog" value={source} onChange={(e) => setSource(e.target.value)} />
@@ -290,6 +350,7 @@ export function NewClaimForm() {
                 Settled by the Claim demo resolver{RESOLVER ? ` (${RESOLVER.slice(0, 4)}…${RESOLVER.slice(-4)})` : ""} using this source.
               </span>
             </label>
+            )
           )}
 
           <div className="grid gap-6 sm:grid-cols-2">
