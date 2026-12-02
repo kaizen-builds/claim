@@ -48,18 +48,18 @@ export function RecordFeed({ claims, now, profiles = {} }: { claims: ClaimView[]
               onClick={() => setFilter(f.id)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                 on
-                  ? "bg-[#1B5E2F] text-[#F4EEDD]"
-                  : "border border-[#161412]/10 bg-white/40 text-[#5C564E] hover:border-[#161412]/20 hover:text-[#161412]"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted-bg text-muted hover:text-foreground"
               }`}
             >
               {f.label}
-              <span className={`ml-1.5 font-mono text-[11px] ${on ? "text-[#F4EEDD]/80" : "text-[#5C564E]"}`}>{n}</span>
+              <span className={`ml-1.5 text-[11px] ${on ? "text-white/70" : "text-muted"}`}>{n}</span>
             </button>
           );
         })}
       </div>
       {shown.length === 0 ? (
-        <p className="mt-6 text-[#5C564E]">Nothing in this slice of the record yet.</p>
+        <p className="mt-6 text-muted">Nothing in this slice of the record yet.</p>
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {shown.map((c, i) => (

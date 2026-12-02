@@ -29,7 +29,7 @@ async function loadFile() {
   if (fileLoaded) return;
   fileLoaded = true;
   try {
-    const raw = JSON.parse(await readFile(cachePath(), "utf8")) as Record<string, { at: number; ttl?: number; data: XProfile }>;
+    const raw = JSON.parse(await readFile(/*turbopackIgnore: true*/ cachePath(), "utf8")) as Record<string, { at: number; ttl?: number; data: XProfile }>;
     const now = Date.now();
     for (const [k, v] of Object.entries(raw)) {
       const ttl = v.ttl ?? TTL_MS;
@@ -46,8 +46,8 @@ function persist() {
   writeQueue = writeQueue.then(async () => {
     try {
       const p = cachePath();
-      await mkdir(path.dirname(p), { recursive: true });
-      await writeFile(p, JSON.stringify(snapshot), "utf8");
+      await mkdir(/*turbopackIgnore: true*/ path.dirname(p), { recursive: true });
+      await writeFile(/*turbopackIgnore: true*/ p, JSON.stringify(snapshot), "utf8");
     } catch {
       // /tmp or a read-only cwd shouldn't break lookups
     }

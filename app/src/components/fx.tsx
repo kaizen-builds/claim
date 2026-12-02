@@ -4,7 +4,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /** A short beam of light travelling around the parent's border (parent needs `relative` + rounded corners). */
-export function BorderBeam({ size = 120, duration = 8, delay = 0, from = "#1B5E2F", to = "#C4A35A" }: { size?: number; duration?: number; delay?: number; from?: string; to?: string }) {
+export function BorderBeam({ size = 120, duration = 8, delay = 0, from = "#10B981", to = "#2563EB" }: { size?: number; duration?: number; delay?: number; from?: string; to?: string }) {
   return (
     <div
       aria-hidden
@@ -29,16 +29,16 @@ export function ShinyText({ children, className = "" }: { children: ReactNode; c
   return (
     <span
       className={`animate-shine bg-clip-text text-transparent ${className}`}
-      style={{ backgroundImage: "linear-gradient(110deg, #5C564E 35%, #1B5E2F 50%, #5C564E 65%)", backgroundSize: "200% 100%" }}
+      style={{ backgroundImage: "linear-gradient(110deg, #71717A 35%, #09090B 50%, #71717A 65%)", backgroundSize: "200% 100%" }}
     >
       {children}
     </span>
   );
 }
 
-/** Accent gradient text. */
+/** Accent gradient text. On this palette the headline stays ink-solid; this keeps a gentle weight on the second line. */
 export function GradientText({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <span className={`bg-gradient-to-r from-[#1B5E2F] via-[#0F6B4A] to-[#0F5132] bg-clip-text text-transparent ${className}`}>{children}</span>;
+  return <span className={className}>{children}</span>;
 }
 
 /** Soft spotlight cone from the top-left, fades in once. */
@@ -46,7 +46,7 @@ export function Spotlight({ className = "" }: { className?: string }) {
   return (
     <svg aria-hidden className={`pointer-events-none absolute left-1/2 top-0 z-0 h-[140%] w-[160%] animate-spotlight opacity-0 lg:w-[90%] ${className}`} viewBox="0 0 3787 2842" fill="none">
       <g filter="url(#spot)">
-        <ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="#C4A35A" fillOpacity="0.35" />
+        <ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="#10B981" fillOpacity="0.12" />
       </g>
       <defs>
         <filter id="spot" x="0.86" y="0.84" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
@@ -61,8 +61,8 @@ export function Spotlight({ className = "" }: { className?: string }) {
 export function Aurora({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-      <div className="absolute -top-1/3 left-1/2 h-[520px] w-[900px] -translate-x-1/2 animate-aurora rounded-full opacity-40 blur-[110px]"
-        style={{ background: "conic-gradient(from 90deg, #1B5E2F33, #C4A35A44, #1B5E2F22, #C4A35A33)" }} />
+      <div className="absolute -top-1/3 left-1/2 h-[520px] w-[900px] -translate-x-1/2 animate-aurora rounded-full opacity-30 blur-[110px]"
+        style={{ background: "conic-gradient(from 90deg, #10B98122, #2563EB18, #F43F5E15, #10B98122)" }} />
     </div>
   );
 }

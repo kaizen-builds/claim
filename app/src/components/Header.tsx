@@ -5,15 +5,21 @@ import { CLUSTER } from "@/lib/solana";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#161412]/10 bg-[#F4EEDD]/80 backdrop-blur-xl">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-3.5">
-        <Link href="/" aria-label="Claim home"><Wordmark /></Link>
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3">
+        <div className="flex items-center gap-8">
+          <Link href="/" aria-label="Claim home"><Wordmark /></Link>
+          <nav className="hidden items-center gap-6 text-sm text-muted sm:flex">
+            <Link href="/#how" className="transition hover:text-foreground">How it works</Link>
+            <Link href="/#feed" className="transition hover:text-foreground">On the record</Link>
+          </nav>
+        </div>
         <div className="flex items-center gap-2.5">
-          <Link href="/new" className="hidden rounded-full px-3 py-1.5 text-sm text-[#5C564E] transition hover:text-[#161412] sm:block">
+          <Link href="/new" className="hidden text-sm text-muted transition hover:text-foreground sm:block">
             Quote a take
           </Link>
-          <span className="hidden items-center gap-1.5 rounded-full border border-[#161412]/10 px-2.5 py-1 font-mono text-[11px] text-[#5C564E] sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C8FF3D] ring-1 ring-[#161412]/25" />
+          <span className="hidden items-center gap-1.5 rounded-full bg-muted-bg px-2.5 py-1 text-[11px] text-muted sm:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-yes" />
             {CLUSTER}
           </span>
           <WalletButton />
@@ -25,13 +31,13 @@ export function Header() {
 
 export function DemoBanner() {
   return (
-    <div className="rounded-2xl border border-dashed border-amber-800/25 bg-amber-100/50 px-4 py-2.5 text-center text-xs text-amber-900 sm:text-sm">
+    <div className="rounded-2xl border border-dashed border-amber-800/20 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-900 sm:text-sm">
       Cards tagged <strong className="font-semibold">DEMO</strong> are seeded examples with made-up handles. Everything runs on {CLUSTER} with test money.
     </div>
   );
 }
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-[#C8FF3D] px-6 py-3 text-sm font-semibold text-[#161412] shadow-[0_1px_0_rgba(22,20,18,0.06),0_8px_20px_-10px_rgba(27,94,47,0.45)] transition hover:bg-[#d9ff7a] disabled:opacity-40 disabled:shadow-none";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition hover:bg-black disabled:opacity-40";
 export const btnGhost =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-[#161412]/12 bg-white/40 px-6 py-3 text-sm font-medium text-[#161412] transition hover:border-[#161412]/25 hover:bg-white/70";
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-muted-bg";

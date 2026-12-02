@@ -1,19 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F4EEDD;
-  --foreground: #161412;
-  --accent: #1B5E2F;
-  --card: #FBF7EE;
-  --muted: #5C564E;
-  --lime: #C8FF3D;
+  --background: #FFFFFF;
+  --foreground: #09090B;
+  --primary: #171717;
+  --primary-foreground: #FFFFFF;
+  --card: #FFFFFF;
+  --muted: #71717A;
+  --muted-bg: #F4F4F5;
+  --border: #E5E5E5;
+  --yes: #10B981;
+  --yes-bg: #D1FAE5;
+  --yes-fg: #065F46;
+  --no: #F43F5E;
+  --no-bg: #FFE4E6;
+  --no-fg: #9F1239;
+  --share: #2563EB;
+  --inverse: #171717;
+  --inverse-fg: #FFFFFF;
+  --radius: 1rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-bg: var(--muted-bg);
+  --color-border: var(--border);
+  --color-yes: var(--yes);
+  --color-yes-bg: var(--yes-bg);
+  --color-yes-fg: var(--yes-fg);
+  --color-no: var(--no);
+  --color-no-bg: var(--no-bg);
+  --color-no-fg: var(--no-fg);
+  --color-share: var(--share);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
+  --font-sans: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
   --animate-marquee: marquee var(--duration, 40s) linear infinite;
   --animate-shine: shine 5s linear infinite;
@@ -33,42 +59,47 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-nunito), "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
-::selection { background: var(--lime); color: #161412; }
+::selection { background: var(--yes-bg); color: var(--yes-fg); }
 
-/* Frosted cream card */
+/* White card, soft border, almost no shadow, generous radius */
 .glass {
-  background: linear-gradient(180deg, rgba(255, 251, 242, 0.88), rgba(251, 247, 238, 0.7));
-  border: 1px solid rgba(22, 20, 18, 0.08);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 10px 28px -18px rgba(22, 20, 18, 0.28);
-  backdrop-filter: blur(12px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
 }
 
-/* Grid + fade, used behind heroes */
 .bg-grid {
-  background-image: linear-gradient(rgba(22, 20, 18, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 20, 18, 0.07) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 40%, transparent 100%);
+  background-image: linear-gradient(rgba(9, 9, 11, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(9, 9, 11, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 35%, transparent 100%);
 }
 
 .field {
   margin-top: 0.5rem;
   width: 100%;
-  border-radius: 0.9rem;
-  border: 1px solid rgba(22, 20, 18, 0.12);
-  background: #FFFBF2;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--background);
   padding: 0.8rem 1rem;
   font-size: 1rem;
   color: var(--foreground);
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-.field:focus { border-color: #1B5E2F; box-shadow: 0 0 0 4px rgba(27, 94, 47, 0.14); }
-.field::placeholder { color: #5C564E; }
-select.field option { background: #FBF7EE; color: #161412; }
+.field:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(23, 23, 23, 0.08); }
+.field::placeholder { color: var(--muted); }
+select.field option { background: var(--background); color: var(--foreground); }
 input[type="datetime-local"].field { color-scheme: light; }
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

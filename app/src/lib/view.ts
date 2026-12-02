@@ -64,13 +64,13 @@ export function phaseOf(c: ClaimView, nowSec: number): Phase {
 }
 
 export const phaseCopy: Record<Phase, { label: string; tone: string }> = {
-  waiting: { label: "Waiting on the author", tone: "bg-amber-100 text-amber-900 ring-1 ring-amber-800/20" },
-  lapsed: { label: "Wouldn't back it", tone: "bg-rose-50 text-rose-800 ring-1 ring-rose-800/20" },
-  backed: { label: "Backed", tone: "bg-[#1B5E2F]/10 text-[#1B5E2F] ring-1 ring-[#1B5E2F]/20" },
-  settling: { label: "Awaiting result", tone: "bg-sky-50 text-sky-900 ring-1 ring-sky-800/20" },
-  unbacked: { label: "Wouldn't back it", tone: "bg-rose-50 text-rose-800 ring-1 ring-rose-800/20" },
-  right: { label: "Backed and right", tone: "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-800/20" },
-  wrong: { label: "Backed and wrong", tone: "bg-[#161412]/5 text-[#4A453E] ring-1 ring-[#161412]/10" },
+  waiting: { label: "Waiting on the author", tone: "bg-amber-50 text-amber-900" },
+  lapsed: { label: "Wouldn't back it", tone: "bg-no-bg text-no-fg" },
+  backed: { label: "Backed", tone: "bg-yes-bg text-yes-fg" },
+  settling: { label: "Awaiting result", tone: "bg-muted-bg text-foreground" },
+  unbacked: { label: "Wouldn't back it", tone: "bg-no-bg text-no-fg" },
+  right: { label: "Backed and right", tone: "bg-yes-bg text-yes-fg" },
+  wrong: { label: "Backed and wrong", tone: "bg-muted-bg text-muted" },
 };
 
 export function timeLeft(toSec: number, nowSec: number) {

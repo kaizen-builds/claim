@@ -17,7 +17,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const toLocalInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 const field = "field";
-const label = "text-sm font-medium text-[#5C564E]";
+const label = "text-sm font-medium text-muted";
 
 type Quote = { url: string; handle: string | null; text: string; name: string | null };
 
@@ -158,12 +158,12 @@ export function NewClaimForm() {
           <button
             onClick={makeDraft}
             disabled={drafting || input.trim().length < 8 || (needText && pasted.trim().length < 8)}
-            className="rounded-full bg-[#C8FF3D] !text-[#161412] font-semibold shadow-[0_1px_0_rgba(22,20,18,0.06),0_8px_20px_-10px_rgba(27,94,47,0.45)] px-6 py-3 text-sm font-medium text-[#161412] disabled:opacity-40"
+            className="rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-black disabled:opacity-40"
           >
             {drafting ? "Reading the post…" : draft ? "Draft again" : "Draft the claim"}
           </button>
           {!showFields && (
-            <button onClick={() => setManual(true)} className="text-sm text-[#5C564E] underline underline-offset-4">
+            <button onClick={() => setManual(true)} className="text-sm text-muted underline underline-offset-4">
               Write it by hand
             </button>
           )}
@@ -172,15 +172,15 @@ export function NewClaimForm() {
 
       {quote?.text && (
         <figure className="glass rounded-2xl px-5 py-4">
-          <blockquote className="text-lg leading-snug text-[#161412]">&ldquo;{quote.text}&rdquo;</blockquote>
-          {quote.handle && <figcaption className="mt-2 text-sm text-[#5C564E]">@{quote.handle}</figcaption>}
+          <blockquote className="text-lg leading-snug text-foreground">&ldquo;{quote.text}&rdquo;</blockquote>
+          {quote.handle && <figcaption className="mt-2 text-sm text-muted">@{quote.handle}</figcaption>}
         </figure>
       )}
 
       {showFields && (
         <section className="space-y-6">
           {draft && (
-            <p className="text-sm text-[#5C564E]">
+            <p className="text-sm text-muted">
               {draft.kind === "price" ? "A price call, so Pyth settles it. Nobody decides by hand." : "Drafted below. Check the wording, then edit anything."}
               {draft.drafter === "rules" ? " (Drafted without the AI model.)" : ""}
             </p>
@@ -193,21 +193,21 @@ export function NewClaimForm() {
           <label className="block">
             <span className={label}>Who said it</span>
             <div className="relative">
-              <span className="pointer-events-none absolute left-4 top-1/2 mt-1 -translate-y-1/2 text-[#5C564E]">@</span>
+              <span className="pointer-events-none absolute left-4 top-1/2 mt-1 -translate-y-1/2 text-muted">@</span>
               <input className={`${field} pl-9`} placeholder="handle" value={handle} onChange={(e) => setHandle(e.target.value)} />
             </div>
           </label>
           <label className="block">
             <span className={label}>The claim</span>
             <textarea className={`${field} text-xl`} rows={2} value={text} onChange={(e) => setText(e.target.value)} />
-            <span className="mt-1 block text-right text-xs text-[#5C564E]">{textBytes}/280</span>
+            <span className="mt-1 block text-right text-xs text-muted">{textBytes}/280</span>
           </label>
 
           <div>
             <span className={label}>How it settles</span>
-            <div className="mt-2 inline-flex rounded-full border border-[#161412]/10 p-1 text-sm">
+            <div className="mt-2 inline-flex rounded-full border border-border p-1 text-sm">
               {(["price", "other"] as const).map((k) => (
-                <button key={k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 ${kind === k ? "bg-[#C8FF3D] text-[#161412] font-semibold" : "text-[#5C564E]"}`}>
+                <button key={k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 ${kind === k ? "bg-primary font-bold text-primary-foreground" : "text-muted"}`}>
                   {k === "price" ? "Pyth price" : "Named source"}
                 </button>
               ))}
@@ -233,7 +233,7 @@ export function NewClaimForm() {
                 <span className={label}>Price (USD)</span>
                 <input className={`${field} font-mono`} inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
               </label>
-              <p className="text-sm text-[#5C564E] sm:col-span-3">
+              <p className="text-sm text-muted sm:col-span-3">
                 {feed.name} from Pyth, read on-chain at the deadline. Anyone can trigger settlement; the program checks the price itself.
                 {!feed.devnetLive && " On devnet this feed needs a posted price update to settle."}
               </p>
@@ -242,7 +242,7 @@ export function NewClaimForm() {
             <label className="block">
               <span className={label}>What settles it</span>
               <input className={field} placeholder="Official announcement on the project blog" value={source} onChange={(e) => setSource(e.target.value)} />
-              <span className="mt-1 block text-sm text-[#5C564E]">
+              <span className="mt-1 block text-sm text-muted">
                 Settled by the Claim demo resolver{RESOLVER ? ` (${RESOLVER.slice(0, 4)}…${RESOLVER.slice(-4)})` : ""} using this source.
               </span>
             </label>
@@ -260,7 +260,7 @@ export function NewClaimForm() {
           </div>
 
           {draft && draft.edgeCases.length + draft.notes.length > 0 && (
-            <ul className="space-y-1 text-sm text-[#5C564E]">
+            <ul className="space-y-1 text-sm text-muted">
               {[...draft.edgeCases, ...draft.notes].map((n) => <li key={n}>· {n}</li>)}
             </ul>
           )}
@@ -269,7 +269,7 @@ export function NewClaimForm() {
           <button
             disabled={!signer || problems.length > 0 || busy !== null}
             onClick={submit}
-            className="w-full rounded-full bg-[#C8FF3D] !text-[#161412] font-semibold shadow-[0_1px_0_rgba(22,20,18,0.06),0_8px_20px_-10px_rgba(27,94,47,0.45)] py-4 text-base font-medium text-[#161412] disabled:opacity-40"
+            className="w-full rounded-full bg-primary py-4 text-base font-bold text-primary-foreground hover:bg-black disabled:opacity-40"
           >
             {!signer ? "Connect a wallet to put it on the record" : busy ? "Confirm in your wallet…" : `Put @${h || "them"} on the clock`}
           </button>

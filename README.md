@@ -117,10 +117,10 @@ fade, and the unmatched part of the stake goes back to the author.
 
 ## Look
 
-Warm cream (`#F4EEDD`) with near-black ink (`#161412`) and a forest-green accent (`#1B5E2F`, WCAG AA on cream). Geist type, frosted cream cards, mobile-first. Lime (`#C8FF3D`) is used only as a solid fill behind ink text, on buttons and status dots, where it stays readable.
+White (`#FFFFFF`) with near-black ink (`#09090B`), light grey chips and borders (`#F4F4F5`, `#E5E5E5`), and black pill buttons (`#171717`). Back/yes is mint (`#10B981` on `#D1FAE5`); fade/no is rose (`#F43F5E` on `#FFE4E6`). Share actions use royal blue (`#2563EB`). Type is Nunito (SIL Open Font License, via Google Fonts), with large tight headlines and grey body copy. Cards are white, generously rounded, with a soft border and almost no shadow. Mobile-first.
 
-- **Mark:** a perforated claim ticket with a custom C, and a lime stitch for the tear. Files are in `brand/logo/` (SVG and PNG, plus a sheet with large and small sizes, wordmark, and cream / white / ink colourways).
-- **Motion:** a gold spotlight and grid on the hero, gradient and shiny text, a marquee of live takes, number tickers on the stats, a bento "How it works", and a moving border beam on live claims. All of it is CSS-first and turns off under `prefers-reduced-motion`.
+- **Mark:** a heavy rounded C with a mint confirmation dot in the opening. Files are in `brand/logo/` (SVG and PNG, plus a sheet with large and small sizes, wordmark, and white / ink colourways, including unused alternatives).
+- **Motion:** a quiet grid behind the hero, a shine on the bot chip, a marquee of live takes, number tickers on the stats, and a moving border beam on live claims. All of it is CSS-first and turns off under `prefers-reduced-motion`.
 - **Credits:** these patterns are adapted from free, MIT-licensed components by Magic UI, Aceternity UI and React Bits. They're rewritten as small local components in `app/src/components/fx.tsx` and `NumberTicker.tsx`.
 - **Profiles:** public X handles show the display name and profile picture when we can resolve them (cached for a day). Handles starting with `demo_` never look up a real person: they keep a generated avatar and the DEMO label.
 

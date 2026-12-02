@@ -35,7 +35,7 @@ export function InitialsAvatar({ handle, size = 32 }: { handle: string; size?: n
   const h = avatarHue(handle);
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-1 ring-[#161412]/10"
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-1 ring-black/10"
       style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(135deg, hsl(${h} 70% 45%), hsl(${(h + 60) % 360} 70% 25%))` }}
     >
       {avatarInitial(handle)}
@@ -47,7 +47,7 @@ export function Avatar({ handle, size = 32, image }: { handle: string; size?: nu
   const src = !isDemoHandle(handle) && image ? image : null;
   if (!src) return <InitialsAvatar handle={handle} size={size} />;
   return (
-    <span className="relative inline-flex shrink-0 overflow-hidden rounded-full ring-1 ring-[#161412]/10" style={{ width: size, height: size }}>
+    <span className="relative inline-flex shrink-0 overflow-hidden rounded-full ring-1 ring-black/10" style={{ width: size, height: size }}>
       {/* third-party hosts vary; a plain img plus initials fallback is more reliable than a remotePatterns allow-list */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -71,24 +71,24 @@ export function Avatar({ handle, size = 32, image }: { handle: string; size?: nu
 
 export function VerifiedMark({ size = 14 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-label="Verified" className="shrink-0 text-[#1B5E2F]">
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-label="Verified" className="shrink-0 text-yes">
       <circle cx="8" cy="8" r="7" fill="currentColor" />
-      <path d="M5 8.2 7 10.2 11.2 5.8" stroke="#F4EEDD" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 8.2 7 10.2 11.2 5.8" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function HandleLine({ handle, profile, size = "sm" }: { handle: string; profile?: XProfile | null; size?: "sm" | "md" }) {
+export function HandleLine({ handle, profile, size = "sm", inverted = false }: { handle: string; profile?: XProfile | null; size?: "sm" | "md"; inverted?: boolean }) {
   const name = !isDemoHandle(handle) ? profile?.name : null;
   const verified = !isDemoHandle(handle) && !!profile?.verified;
   return (
     <span className="min-w-0">
       <span className={`flex items-center gap-1.5 ${size === "md" ? "text-base" : "text-sm"}`}>
-        <span className="truncate font-medium text-[#161412]">{name || `@${handle}`}</span>
+        <span className={`truncate font-medium ${inverted ? "text-white" : "text-foreground"}`}>{name || `@${handle}`}</span>
         {verified && <VerifiedMark size={size === "md" ? 15 : 13} />}
         <DemoTag handle={handle} />
       </span>
-      {name && <span className="block truncate text-xs text-[#5C564E]">@{handle}</span>}
+      {name && <span className={`block truncate text-xs ${inverted ? "text-white/55" : "text-muted"}`}>@{handle}</span>}
     </span>
   );
 }
@@ -104,13 +104,13 @@ export function StanceBar({ claim, phase, now, large = false }: { claim: ClaimVi
       <div className={large ? "mt-6" : "mt-5"}>
         <div className="flex items-end justify-between gap-3">
           <div>
-            <div className={`font-mono font-semibold tabular-nums text-[#161412] ${large ? "text-2xl" : "text-base"}`}>{timeLeft(claim.backBy, now)}</div>
-            <div className="text-xs text-[#5C564E]">to back it</div>
+            <div className={`font-mono font-semibold tabular-nums text-foreground ${large ? "text-2xl" : "text-base"}`}>{timeLeft(claim.backBy, now)}</div>
+            <div className="text-xs text-muted">to back it</div>
           </div>
-          <div className="font-mono text-xs text-[#5C564E]">{fmtUsdc(claim.stake)} dUSDC at stake</div>
+          <div className="font-mono text-xs text-muted">{fmtUsdc(claim.stake)} dUSDC at stake</div>
         </div>
-        <div className={`mt-2 overflow-hidden rounded-full bg-[#161412]/10 ${large ? "h-2" : "h-1.5"}`}>
-          <div className="h-full rounded-full bg-[#1B5E2F]" style={{ width: `${left}%` }} />
+        <div className={`mt-2 overflow-hidden rounded-full bg-muted-bg ${large ? "h-2" : "h-1.5"}`}>
+          <div className="h-full rounded-full bg-yes" style={{ width: `${left}%` }} />
         </div>
       </div>
     );
@@ -120,20 +120,20 @@ export function StanceBar({ claim, phase, now, large = false }: { claim: ClaimVi
     <div className={large ? "mt-6" : "mt-5"}>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <div className={`font-semibold tabular-nums text-[#1B5E2F] ${large ? "text-2xl" : "text-base"}`}>{backPct}%</div>
-          <div className="text-xs text-[#5C564E]">backed · {fmtUsdc(claim.stake)} dUSDC</div>
+          <div className={`font-semibold tabular-nums text-yes-fg ${large ? "text-2xl" : "text-base"}`}>{backPct}%</div>
+          <div className="text-xs text-muted">backed · {fmtUsdc(claim.stake)} dUSDC</div>
         </div>
         <div className="text-right">
-          <div className={`font-semibold tabular-nums text-rose-800 ${large ? "text-2xl" : "text-base"}`}>{fadePct}%</div>
-          <div className="text-xs text-[#5C564E]">faded · {fmtUsdc(claim.fadeTotal)} dUSDC{claim.faders ? ` · ${claim.faders} ${claim.faders === 1 ? "person" : "people"}` : ""}</div>
+          <div className={`font-semibold tabular-nums text-no-fg ${large ? "text-2xl" : "text-base"}`}>{fadePct}%</div>
+          <div className="text-xs text-muted">faded · {fmtUsdc(claim.fadeTotal)} dUSDC{claim.faders ? ` · ${claim.faders} ${claim.faders === 1 ? "person" : "people"}` : ""}</div>
         </div>
       </div>
-      <div className={`mt-2 flex overflow-hidden rounded-full bg-[#161412]/10 ${large ? "h-2.5" : "h-2"}`}>
-        <div className="h-full bg-[#1B5E2F]" style={{ width: `${backPct}%` }} />
-        <div className="h-full bg-rose-800/80" style={{ width: `${fadePct}%` }} />
+      <div className={`mt-2 flex overflow-hidden rounded-full bg-muted-bg ${large ? "h-2.5" : "h-2"}`}>
+        <div className="h-full bg-yes" style={{ width: `${backPct}%` }} />
+        <div className="h-full bg-no" style={{ width: `${fadePct}%` }} />
       </div>
       {large && (phase === "backed" || phase === "settling") && (
-        <p className="mt-2 text-xs text-[#5C564E]">{clockLine(claim, phase, now)}{claim.faders ? ` · ${claim.faders} ${claim.faders === 1 ? "person" : "people"} faded` : ""}</p>
+        <p className="mt-2 text-xs text-muted">{clockLine(claim, phase, now)}{claim.faders ? ` · ${claim.faders} ${claim.faders === 1 ? "person" : "people"} faded` : ""}</p>
       )}
     </div>
   );
@@ -145,17 +145,16 @@ export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: numb
   return (
     <Link
       href={`/c/${claim.id}`}
-      className="glass group relative block overflow-hidden rounded-3xl p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#161412]/15"
+      className="glass group relative block overflow-hidden rounded-3xl p-5 transition duration-300 hover:-translate-y-0.5 hover:border-black/20"
     >
-      <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#1B5E2F]/0 blur-3xl transition duration-500 group-hover:bg-[#1B5E2F]/10" />
       <div className="flex items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-2 text-sm text-[#5C564E]">
+        <span className="flex min-w-0 items-center gap-2 text-sm text-muted">
           <Avatar handle={claim.handle} size={26} image={profile?.image} />
           <HandleLine handle={claim.handle} profile={profile} />
         </span>
         <StatusPill phase={phase} />
       </div>
-      <p className={`mt-4 text-lg font-medium leading-snug tracking-tight ${unbacked ? "text-[#5C564E] line-through decoration-rose-700/50" : "text-[#161412]"}`}>{claim.text}</p>
+      <p className={`mt-4 text-lg font-medium leading-snug tracking-tight ${unbacked ? "text-muted line-through decoration-no/50" : "text-foreground"}`}>{claim.text}</p>
       {claim.price && (
         <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-sky-800/20 bg-sky-50 px-2 py-0.5 text-[11px] text-sky-900">
           <span className="h-1 w-1 rounded-full bg-sky-800" /> Settles via Pyth {claim.price.pair}
@@ -163,10 +162,10 @@ export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: numb
       )}
       {!unbacked && <StanceBar claim={claim} phase={phase} now={now} />}
       {unbacked && (
-        <div className="mt-5 pr-28 font-mono text-sm text-[#5C564E]">{fmtUsdc(claim.stake)} dUSDC never locked</div>
+        <div className="mt-5 pr-28 font-mono text-sm text-muted">{fmtUsdc(claim.stake)} dUSDC never locked</div>
       )}
       {unbacked && (
-        <span className="pointer-events-none absolute bottom-5 right-5 rotate-[-5deg] rounded-md border border-rose-800/50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-rose-800">
+        <span className="pointer-events-none absolute bottom-5 right-5 rotate-[-5deg] rounded-md border border-no/50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-no-fg">
           wouldn&apos;t back it
         </span>
       )}
