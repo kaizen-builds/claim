@@ -2,9 +2,10 @@
 
 import { address } from "@solana/kit";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchConfig, findConfigPda, getCreateClaimInstructionAsync, getCreatePriceClaimInstructionAsync } from "@/claim-client";
 import { client } from "@/app/providers";
+import { ConnectWalletButton } from "@/components/WalletButton";
 import { FEEDS, feedBySymbol, priceSource, toFixedPoint } from "@/lib/feeds";
 import { DUSDC_MINT, RESOLVER, findClaimPda } from "@/lib/solana";
 import { useWalletTools } from "@/lib/useWalletTools";
@@ -57,11 +58,43 @@ export function NewClaimForm() {
 
   const isUrl = POST_URL.test(input.trim());
 
-  async function makeDraft() {
+  // A post that arrived from the share sheet (/share), the /x/ mirror or a link: ?u=<post url> or ?t=<text>.
+  // Read it once, fill the box and draft straight away so the only thing left is one tap.
+  const [arrived, setArrived] = useState(false);
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current) return;
+    prefilled.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const v = (q.get("u") ?? q.get("t") ?? "").trim();
+    if (!v) return;
+    window.history.replaceState(null, "", "/new");
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setInput(v);
+    setArrived(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    void makeDraft(v);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function pasteFromClipboard() {
+    try {
+      const v = (await navigator.clipboard.readText()).trim();
+      if (!v) return;
+      setInput(v);
+      if (POST_URL.test(v)) void makeDraft(v);
+    } catch {
+      setError("Your browser blocked the clipboard. Long-press the box and paste instead.");
+    }
+  }
+
+  async function makeDraft(override?: string) {
+    const val = (override ?? input).trim();
+    const urlish = POST_URL.test(val);
     setError(null);
     setDrafting(true);
     try {
-      const body = isUrl ? { url: input.trim(), text: pasted.trim() || undefined } : { text: input.trim() };
+      const body = urlish ? { url: val, text: pasted.trim() || undefined } : { text: val };
       const r = await fetch("/api/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) {
@@ -72,7 +105,7 @@ export function NewClaimForm() {
       const d = j.draft as Draft;
       setDraft(d);
       setNeedText(false);
-      setQuote(j.post ? { url: j.post.url, handle: j.handle, text: j.post.text || pasted || "", name: j.post.name } : { url: "", handle: null, text: input.trim(), name: null });
+      setQuote(j.post ? { url: j.post.url, handle: j.handle, text: j.post.text || pasted || "", name: j.post.name } : { url: "", handle: null, text: val, name: null });
       if (j.handle) setHandle(j.handle);
       setText(d.question);
       setDeadline(toLocalInput(new Date(d.deadline)));
@@ -138,8 +171,19 @@ export function NewClaimForm() {
   return (
     <div className="space-y-8">
       <section className="space-y-3">
+        {arrived && (
+          <p className="flex items-center gap-2.5 rounded-xl bg-tag px-4 py-2.5 text-[14px] text-gold-fg" role="status">
+            <span className={`h-2 w-2 shrink-0 bg-primary ${drafting ? "animate-pulse" : ""}`} />
+            {drafting ? "Got the post from X. Reading it and drafting the claim…" : draft ? "Got the post from X. Check the claim below, then put it on the record." : "Got the post from X."}
+          </p>
+        )}
         <label className="block">
-          <span className={label}>Paste the post</span>
+          <div className="flex items-end justify-between gap-3">
+            <span className={label}>Paste the post</span>
+            <button type="button" onClick={pasteFromClipboard} className="mb-1 rounded-lg border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-primary hover:border-primary/40">
+              Paste link
+            </button>
+          </div>
           <textarea
             className={`${field} min-h-[88px]`}
             rows={2}
@@ -156,7 +200,7 @@ export function NewClaimForm() {
         )}
         <div className="flex flex-wrap items-center gap-4">
           <button
-            onClick={makeDraft}
+            onClick={() => makeDraft()}
             disabled={drafting || input.trim().length < 8 || (needText && pasted.trim().length < 8)}
             className="rounded-xl btn-cobalt px-6 py-3.5 text-[15px] font-semibold tracking-[-0.01em] text-primary-foreground disabled:opacity-40"
           >
@@ -266,12 +310,14 @@ export function NewClaimForm() {
           )}
 
           {problems.length > 0 && <p className="text-sm text-amber-900">{problems[0]}</p>}
+          {!signer && <ConnectWalletButton className="w-full py-4 text-base">Connect a wallet to put it on the record</ConnectWalletButton>}
           <button
             disabled={!signer || problems.length > 0 || busy !== null}
             onClick={submit}
+            hidden={!signer}
             className="w-full rounded-xl btn-cobalt py-4 text-base font-semibold tracking-[-0.01em] text-primary-foreground disabled:opacity-40"
           >
-            {!signer ? "Connect a wallet to put it on the record" : busy ? "Confirm in your wallet…" : `Put @${h || "them"} on the clock`}
+            {busy ? "Confirm in your wallet…" : `Put @${h || "them"} on the clock`}
           </button>
         </section>
       )}

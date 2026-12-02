@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ActivityTape } from "@/components/ActivityTape";
 import { BackersBoard } from "@/components/BackersBoard";
 import { ClaimCard } from "@/components/ClaimCard";
+import { HowToTag } from "@/components/HowToTag";
 import { HeroTicket } from "@/components/HeroTicket";
 import { ClaimStack } from "@/components/ClaimStack";
 import { LineField, Reveal, RotatingWord } from "@/components/motion";
@@ -147,6 +148,8 @@ export default function Home() {
             </Suspense>
           </Reveal>
         </section>
+
+        <HowToTag />
 
         <div className="relative">
         <section className="px-5 pt-24 sm:px-8 sm:pt-32">

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConnectWalletButton } from "@/components/WalletButton";
 import { address, getBase64Decoder, getUtf8Encoder } from "@solana/kit";
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
 import { useRouter } from "next/navigation";
@@ -104,7 +105,10 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
             </div>
           </div>
         )}
-        <p className="rounded-[1.5rem] glass p-5 text-center text-sm text-muted">Connect a wallet to back, fade or settle this claim.</p>
+        <div className="rounded-[1.5rem] glass p-5 text-center">
+          <p className="text-sm text-muted">Connect a wallet to back, fade or settle this claim.</p>
+          <ConnectWalletButton className="mt-4 w-full sm:w-auto" />
+        </div>
       </div>
     );
   } else if (phase === "waiting") {

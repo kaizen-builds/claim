@@ -145,6 +145,27 @@ endpoints) and falls back to asking for the pasted text. An LLM (any OpenAI-comp
 draft: statement, kind, asset, direction, threshold, deadline, source, edge cases, suggested stake, and whether the post
 is checkable at all. Price terms are then re-derived by rules and only accepted if they map to a Pyth feed.
 
+## Wallet and tagging without copy-paste
+
+**Wallet.** One Connect wallet sheet (header, claim page, new-claim form) built on Wallet Standard, so Phantom,
+Solflare, Backpack and any other standard wallet show up on their own. Connected state shows the address, a devnet
+badge, copy and disconnect. On a phone with no injected wallet the sheet offers deep links that reopen the site inside
+the Phantom, Solflare or Backpack in-app browser.
+
+**Getting a post in, free, no X API:**
+
+- **Share to Claim (Android).** Claim is an installable PWA with a Web Share Target. Install it from Chrome, then in the
+  X app tap Share and pick Claim. `/share` finds the post link in whatever the app sends (including `t.co`), and `/new`
+  reads the post, drafts the claim and leaves one tap.
+- **Swap the domain.** `claimonsol.vercel.app/<handle>/status/<id>` and `claimonsol.vercel.app/x/<any x.com path>` redirect
+  to a prefilled claim (profiles go to `/u/<handle>`).
+- **Tag [@claimonsol](https://x.com/claimonsol)** under a post (see the bot below).
+- **iPhone:** Safari has no Web Share Target. Use the domain swap, tag the bot, or copy the link and tap **Paste link**
+  on `/new`. Add to Home Screen still gives a full-screen app.
+
+Reading the post uses X's public embed endpoints, which can change; if one fails the form asks for the pasted text.
+Link parsing is covered by `npm run test:links`.
+
 ## X tag bot: [@claimonsol](https://x.com/claimonsol)
 
 Reply to a post and tag **@claimonsol**; the bot drafts a claim from the post you replied to, creates it with that

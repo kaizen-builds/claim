@@ -52,4 +52,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx next typegen && npx tsc --noEmit
+      - run: npm run test:links
       - run: npm run build

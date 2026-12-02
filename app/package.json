@@ -10,7 +10,8 @@
     "codegen": "node scripts/codama.mjs",
     "e2e": "tsx scripts/e2e.ts",
     "bootstrap": "tsx scripts/bootstrap.ts",
-    "test:program": "node --test --import tsx tests/pyth.test.ts"
+    "test:program": "node --test --import tsx tests/pyth.test.ts",
+    "test:links": "node --test --import tsx tests/xlink.test.ts"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.0",
