@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { fmtUsdc, isDemoHandle } from "@/lib/solana";
-import { type ClaimView, type Phase, phaseCopy, phaseOf, timeLeft } from "@/lib/view";
+import { type ClaimView, type Phase, phaseCopy, phaseOf, stanceOf, timeLeft, windowLeftPct } from "@/lib/view";
 
 export function StatusPill({ phase }: { phase: Phase }) {
   const s = phaseCopy[phase];
@@ -41,10 +41,55 @@ export function Avatar({ handle, size = 32 }: { handle: string; size?: number })
   );
 }
 
+
+/** Two-sided back/fade split, or a depleting window if the author hasn't backed yet. */
+export function StanceBar({ claim, phase, now, large = false }: { claim: ClaimView; phase: Phase; now: number; large?: boolean }) {
+  const unbacked = phase === "unbacked" || phase === "lapsed";
+  if (unbacked) return null;
+  if (phase === "waiting") {
+    const left = windowLeftPct(claim.backBy, claim.createdAt, now);
+    return (
+      <div className={large ? "mt-6" : "mt-5"}>
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <div className={`font-mono font-semibold tabular-nums text-[#161412] ${large ? "text-2xl" : "text-base"}`}>{timeLeft(claim.backBy, now)}</div>
+            <div className="text-xs text-[#5C564E]">to back it</div>
+          </div>
+          <div className="font-mono text-xs text-[#5C564E]">{fmtUsdc(claim.stake)} dUSDC at stake</div>
+        </div>
+        <div className={`mt-2 overflow-hidden rounded-full bg-[#161412]/10 ${large ? "h-2" : "h-1.5"}`}>
+          <div className="h-full rounded-full bg-[#1B5E2F]" style={{ width: `${left}%` }} />
+        </div>
+      </div>
+    );
+  }
+  const { backPct, fadePct } = stanceOf(claim);
+  return (
+    <div className={large ? "mt-6" : "mt-5"}>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <div className={`font-semibold tabular-nums text-[#1B5E2F] ${large ? "text-2xl" : "text-base"}`}>{backPct}%</div>
+          <div className="text-xs text-[#5C564E]">backed · {fmtUsdc(claim.stake)} dUSDC</div>
+        </div>
+        <div className="text-right">
+          <div className={`font-semibold tabular-nums text-rose-800 ${large ? "text-2xl" : "text-base"}`}>{fadePct}%</div>
+          <div className="text-xs text-[#5C564E]">faded · {fmtUsdc(claim.fadeTotal)} dUSDC{claim.faders ? ` · ${claim.faders} ${claim.faders === 1 ? "person" : "people"}` : ""}</div>
+        </div>
+      </div>
+      <div className={`mt-2 flex overflow-hidden rounded-full bg-[#161412]/10 ${large ? "h-2.5" : "h-2"}`}>
+        <div className="h-full bg-[#1B5E2F]" style={{ width: `${backPct}%` }} />
+        <div className="h-full bg-rose-800/80" style={{ width: `${fadePct}%` }} />
+      </div>
+      {large && (phase === "backed" || phase === "settling") && (
+        <p className="mt-2 text-xs text-[#5C564E]">{clockLine(claim, phase, now)}{claim.faders ? ` · ${claim.faders} ${claim.faders === 1 ? "person" : "people"} faded` : ""}</p>
+      )}
+    </div>
+  );
+}
+
 export function ClaimCard({ claim, now }: { claim: ClaimView; now: number }) {
   const phase = phaseOf(claim, now);
   const unbacked = phase === "unbacked" || phase === "lapsed";
-  const pct = claim.stake ? Math.round((claim.fadeTotal / claim.stake) * 100) : 0;
   return (
     <Link
       href={`/c/${claim.id}`}
@@ -65,17 +110,9 @@ export function ClaimCard({ claim, now }: { claim: ClaimView; now: number }) {
           <span className="h-1 w-1 rounded-full bg-sky-800" /> Settles via Pyth {claim.price.pair}
         </span>
       )}
-      <div className="mt-5 flex items-end justify-between text-sm">
-        <div>
-          <div className="font-mono text-base text-[#161412]">{fmtUsdc(claim.stake)} <span className="text-[#161412]0">dUSDC</span></div>
-          <div className="text-xs text-[#161412]0">{unbacked ? "never locked" : claim.fadeTotal > 0 ? `${fmtUsdc(claim.fadeTotal)} faded` : "stake"}</div>
-        </div>
-        {!unbacked && <div className="text-right text-xs text-[#161412]0">{clockLine(claim, phase, now)}</div>}
-      </div>
-      {(phase === "backed" || phase === "settling") && (
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#161412]/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#1B5E2F] to-[#C4A35A]" style={{ width: `${pct}%` }} />
-        </div>
+      {!unbacked && <StanceBar claim={claim} phase={phase} now={now} />}
+      {unbacked && (
+        <div className="mt-5 pr-28 font-mono text-sm text-[#5C564E]">{fmtUsdc(claim.stake)} dUSDC never locked</div>
       )}
       {unbacked && (
         <span className="pointer-events-none absolute bottom-5 right-5 rotate-[-5deg] rounded-md border border-rose-800/50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-rose-800">

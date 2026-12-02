@@ -56,7 +56,7 @@ function Inner() {
   );
 }
 
-const placeholder = <span className="rounded-full bg-[#161412]/8 px-5 py-2 text-sm text-[#161412]0">Wallet…</span>;
+const placeholder = <span className="rounded-full bg-[#161412]/8 px-5 py-2 text-sm text-[#5C564E]">Wallet…</span>;
 
 export function WalletButton() {
   // Wallet state only exists in the browser: render the placeholder until mounted so server and client HTML match.

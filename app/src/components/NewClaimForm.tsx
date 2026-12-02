@@ -163,7 +163,7 @@ export function NewClaimForm() {
             {drafting ? "Reading the post…" : draft ? "Draft again" : "Draft the claim"}
           </button>
           {!showFields && (
-            <button onClick={() => setManual(true)} className="text-sm text-[#161412]0 underline underline-offset-4">
+            <button onClick={() => setManual(true)} className="text-sm text-[#5C564E] underline underline-offset-4">
               Write it by hand
             </button>
           )}
@@ -173,14 +173,14 @@ export function NewClaimForm() {
       {quote?.text && (
         <figure className="glass rounded-2xl px-5 py-4">
           <blockquote className="text-lg leading-snug text-[#161412]">&ldquo;{quote.text}&rdquo;</blockquote>
-          {quote.handle && <figcaption className="mt-2 text-sm text-[#161412]0">@{quote.handle}</figcaption>}
+          {quote.handle && <figcaption className="mt-2 text-sm text-[#5C564E]">@{quote.handle}</figcaption>}
         </figure>
       )}
 
       {showFields && (
         <section className="space-y-6">
           {draft && (
-            <p className="text-sm text-[#161412]0">
+            <p className="text-sm text-[#5C564E]">
               {draft.kind === "price" ? "A price call, so Pyth settles it. Nobody decides by hand." : "Drafted below. Check the wording, then edit anything."}
               {draft.drafter === "rules" ? " (Drafted without the AI model.)" : ""}
             </p>
@@ -233,7 +233,7 @@ export function NewClaimForm() {
                 <span className={label}>Price (USD)</span>
                 <input className={`${field} font-mono`} inputMode="decimal" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
               </label>
-              <p className="text-sm text-[#161412]0 sm:col-span-3">
+              <p className="text-sm text-[#5C564E] sm:col-span-3">
                 {feed.name} from Pyth, read on-chain at the deadline. Anyone can trigger settlement; the program checks the price itself.
                 {!feed.devnetLive && " On devnet this feed needs a posted price update to settle."}
               </p>
@@ -242,7 +242,7 @@ export function NewClaimForm() {
             <label className="block">
               <span className={label}>What settles it</span>
               <input className={field} placeholder="Official announcement on the project blog" value={source} onChange={(e) => setSource(e.target.value)} />
-              <span className="mt-1 block text-sm text-[#161412]0">
+              <span className="mt-1 block text-sm text-[#5C564E]">
                 Settled by the Claim demo resolver{RESOLVER ? ` (${RESOLVER.slice(0, 4)}…${RESOLVER.slice(-4)})` : ""} using this source.
               </span>
             </label>
@@ -260,7 +260,7 @@ export function NewClaimForm() {
           </div>
 
           {draft && draft.edgeCases.length + draft.notes.length > 0 && (
-            <ul className="space-y-1 text-sm text-[#161412]0">
+            <ul className="space-y-1 text-sm text-[#5C564E]">
               {[...draft.edgeCases, ...draft.notes].map((n) => <li key={n}>· {n}</li>)}
             </ul>
           )}

@@ -13,7 +13,7 @@ export default function NewClaimPage() {
         <p className="mt-4 text-base leading-relaxed text-[#5C564E] sm:text-lg">
           Paste a confident post. Claim turns it into a checkable claim with a deadline and a source. The author gets 24 hours to back it, or their profile says &ldquo;wouldn&apos;t back it.&rdquo;
         </p>
-        <p className="mt-3 text-[#161412]0">
+        <p className="mt-3 text-[#5C564E]">
           On X? Reply to any post and tag <a className="text-[#1B5E2F] hover:underline" href={BOT_URL}>@{BOT_HANDLE}</a> and it does this for you.
         </p>
         <div className="glass relative mt-8 overflow-hidden rounded-3xl p-5 sm:p-7">

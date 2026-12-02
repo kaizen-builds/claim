@@ -25,7 +25,7 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
           <h1 className="flex items-center gap-2 truncate text-3xl font-semibold tracking-tight sm:text-4xl">
             @{handle} <DemoTag handle={handle} />
           </h1>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-[#161412]0">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-[#5C564E]">
             <span className={`h-1.5 w-1.5 rounded-full ${profile?.wallet ? "bg-[#C8FF3D]" : "bg-stone-600"}`} />
             {profile?.wallet ? "Wallet linked" : "No wallet linked yet"}
           </p>
@@ -35,7 +35,7 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
         {stats.map((s) => (
           <div key={s.label} className="glass rounded-3xl p-5">
             <NumberTicker value={s.value} className={`text-3xl font-semibold ${s.warn && s.value > 0 ? "text-rose-800" : "text-[#161412]"}`} />
-            <div className="mt-1 text-sm text-[#161412]0">{s.label}</div>
+            <div className="mt-1 text-sm text-[#5C564E]">{s.label}</div>
           </div>
         ))}
       </div>
@@ -45,7 +45,7 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
           <ClaimCard key={c.id} claim={c} now={now} />
         ))}
       </div>
-      {claims.length === 0 && <p className="mt-10 text-[#161412]0">No claims about @{handle} yet.</p>}
+      {claims.length === 0 && <p className="mt-10 text-[#5C564E]">No claims about @{handle} yet.</p>}
     </>
   );
 }
@@ -55,7 +55,7 @@ export default function ProfilePage({ params }: PageProps<"/u/[handle]">) {
     <>
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
-        <Link href="/" className="text-sm text-[#161412]0 hover:text-[#161412]">← All claims</Link>
+        <Link href="/" className="text-sm text-[#5C564E] hover:text-[#161412]">← All claims</Link>
         <Suspense fallback={<p className="mt-10 text-[#5C564E]">Reading the chain…</p>}>
           <ProfileBody params={params} />
         </Suspense>

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BorderBeam, GradientText, Marquee, ShinyText, Spotlight } from "@/components/fx";
-import { Avatar, ClaimCard } from "@/components/ClaimCard";
+import { BorderBeam, GradientText, ShinyText, Spotlight } from "@/components/fx";
+import { ActivityTape } from "@/components/ActivityTape";
+import { BackersBoard } from "@/components/BackersBoard";
 import { DemoBanner, Header, btnGhost, btnPrimary } from "@/components/Header";
+import { RecordFeed } from "@/components/RecordFeed";
 import { NumberTicker } from "@/components/NumberTicker";
 import { BOT_HANDLE, BOT_URL } from "@/lib/botHandle";
 import { chainNow, listClaims } from "@/lib/server/chain";
@@ -44,7 +46,7 @@ async function Stats() {
       {items.map((s) => (
         <div key={s.l} className="px-3 py-4 text-center">
           <NumberTicker value={s.v} className="text-2xl font-semibold text-[#161412] sm:text-3xl" />
-          <div className="mt-1 text-[11px] text-[#161412]0 sm:text-xs">{s.l}</div>
+          <div className="mt-1 text-[11px] text-[#5C564E] sm:text-xs">{s.l}</div>
         </div>
       ))}
     </div>
@@ -54,40 +56,26 @@ async function Stats() {
 async function Feed() {
   await connection();
   const [raw, now] = await Promise.all([listClaims().catch(() => null), chainNow()]);
-  if (!raw) return <p className="mt-8 text-[#161412]0">Couldn&apos;t reach the network right now. Try again in a moment.</p>;
+  if (!raw) return <p className="mt-8 text-[#5C564E]">Couldn&apos;t reach the network right now. Try again in a moment.</p>;
   const claims = dedupeDemo(raw);
   if (claims.length === 0)
     return (
-      <p className="mt-8 text-[#161412]0">
+      <p className="mt-8 text-[#5C564E]">
         Nothing on the record yet. <Link className="text-[#1B5E2F] underline" href="/new">Quote the first take.</Link>
       </p>
     );
   return (
     <>
-      <div className="mt-10">
-        <Marquee duration={50}>
-          {claims.slice(0, 8).map((c) => (
-            <div key={c.id} className="glass flex w-72 shrink-0 items-center gap-3 rounded-2xl px-4 py-3">
-              <Avatar handle={c.handle} size={28} />
-              <p className="line-clamp-2 text-sm text-[#5C564E]">“{c.text}”</p>
-            </div>
-          ))}
-        </Marquee>
-      </div>
+      <ActivityTape claims={claims} now={now} />
       <section id="feed" className="mx-auto w-full max-w-5xl px-5 pt-20">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">On the record</h2>
           <Link href="/new" className="text-sm text-[#1B5E2F] hover:underline">Add one →</Link>
         </div>
         {claims.some((c) => isDemoHandle(c.handle)) && <div className="mt-5"><DemoBanner /></div>}
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {claims.map((c, i) => (
-            <div key={c.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
-              <ClaimCard claim={c} now={now} />
-            </div>
-          ))}
-        </div>
+        <RecordFeed claims={claims} now={now} />
       </section>
+      <BackersBoard claims={claims} now={now} />
     </>
   );
 }
@@ -125,7 +113,7 @@ export default function Home() {
           </Suspense>
         </section>
 
-        <Suspense fallback={<p className="mx-auto mt-10 max-w-5xl px-5 text-[#161412]0">Reading the chain…</p>}>
+        <Suspense fallback={<p className="mx-auto mt-10 max-w-5xl px-5 text-[#5C564E]">Reading the chain…</p>}>
           <Feed />
         </Suspense>
 
@@ -144,7 +132,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="border-t border-[#161412]/10">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-5 py-8 text-xs text-[#161412]0 sm:flex-row sm:justify-between">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-5 py-8 text-xs text-[#5C564E] sm:flex-row sm:justify-between">
           <span>Stakes are escrowed by the Claim program on Solana, not by us.</span>
           <span>Test money only · {CLUSTER}</span>
         </div>

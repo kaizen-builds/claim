@@ -90,21 +90,40 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
 
   let body: React.ReactNode = null;
   if (!me) {
-    body = <p className="rounded-3xl glass p-6 text-center text-[#5C564E]">Connect a wallet to back, fade or settle this claim.</p>;
+    body = (
+      <div className="space-y-3">
+        {(phase === "waiting" || phase === "backed") && (
+          <div className="grid grid-cols-2 gap-3">
+            <div className={`rounded-2xl px-4 py-4 text-center ${phase === "backed" ? "bg-[#1B5E2F]/10 ring-1 ring-[#1B5E2F]/15 text-[#1B5E2F]" : "bg-[#C8FF3D] text-[#161412]"}`}>
+              <div className="text-sm font-semibold">{phase === "backed" ? "Backed" : "Back it"}</div>
+              <div className="mt-1 font-mono text-xs opacity-80">{fmtUsdc(claim.stake)} dUSDC</div>
+            </div>
+            <div className={`rounded-2xl px-4 py-4 text-center ring-1 ${phase === "backed" ? "bg-rose-50 ring-rose-800/20 text-rose-800" : "bg-white/40 ring-[#161412]/10 text-[#5C564E]"}`}>
+              <div className="text-sm font-semibold">Fade it</div>
+              <div className="mt-1 font-mono text-xs opacity-80">{phase === "waiting" ? "Opens once they back it" : `Up to ${fmtUsdc(remaining)} open`}</div>
+            </div>
+          </div>
+        )}
+        <p className="rounded-3xl glass p-5 text-center text-sm text-[#5C564E]">Connect a wallet to back, fade or settle this claim.</p>
+      </div>
+    );
   } else if (phase === "waiting") {
     body = isAuthor ? (
       <>
-        <button
-          disabled={busy !== null || (dusdc ?? 0) < claim.stake}
-          onClick={async () =>
-            done(await run("back", async () => [
-              await getBackClaimInstructionAsync({ author: signer!, profile: await profile(), claim: claimAddr, authorToken: await myAta(), mint }),
-            ]))
-          }
-          className={`${btn} bg-emerald-400 !text-[#161412] font-semibold`}
-        >
-          {busy === "back" ? "Confirm in your wallet…" : `Back it: lock ${fmtUsdc(claim.stake)} dUSDC`}
-        </button>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            disabled={busy !== null || (dusdc ?? 0) < claim.stake}
+            onClick={async () =>
+              done(await run("back", async () => [
+                await getBackClaimInstructionAsync({ author: signer!, profile: await profile(), claim: claimAddr, authorToken: await myAta(), mint }),
+              ]))
+            }
+            className={`${btn} bg-[#C8FF3D] !text-[#161412] font-semibold shadow-[0_1px_0_rgba(22,20,18,0.06),0_8px_20px_-10px_rgba(27,94,47,0.45)]`}
+          >
+            {busy === "back" ? "Confirm in your wallet…" : `Back it: lock ${fmtUsdc(claim.stake)} dUSDC`}
+          </button>
+          <div className="rounded-full border border-[#161412]/10 bg-white/40 px-5 py-4 text-center text-sm text-[#5C564E]">Fade it opens once this is backed</div>
+        </div>
         {needFunds(claim.stake)}
       </>
     ) : (
@@ -129,7 +148,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
       <button
         disabled={busy !== null}
         onClick={async () => done(await run("expire", async () => [getExpireUnbackedInstruction({ profile: await profile(), claim: claimAddr })]))}
-        className={`${btn} bg-rose-500/10 ring-1 ring-rose-500/200`}
+        className={`${btn} bg-rose-500/10 ring-1 ring-rose-500/20`}
       >
         {busy === "expire" ? "Confirm in your wallet…" : `Stamp it: @${claim.handle} wouldn't back it`}
       </button>
@@ -169,7 +188,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
             {busy === "fade" ? "Confirm in your wallet…" : `Fade @${claim.handle}`}
           </button>
         </div>
-        <p className="mt-2 text-sm text-[#161412]0">Even money: if they&apos;re wrong you get 2× back. Up to {fmtUsdc(remaining)} dUSDC is open.</p>
+        <p className="mt-2 text-sm text-[#5C564E]">Even money: if they&apos;re wrong you get 2× back. Up to {fmtUsdc(remaining)} dUSDC is open.</p>
         {position && <p className="mt-1 text-sm text-[#5C564E]">You&apos;ve faded {fmtUsdc(position.amount)} dUSDC so far.</p>}
         {needFunds(Number(amount) * 1e6)}
       </>
@@ -220,7 +239,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
       {body}
       {error && <p className="mt-3 text-sm text-rose-800">{error}</p>}
       {lastSig && (
-        <a href={explorerTx(lastSig)} target="_blank" className="mt-3 block text-center text-sm text-[#161412]0 underline">
+        <a href={explorerTx(lastSig)} target="_blank" className="mt-3 block text-center text-sm text-[#5C564E] underline">
           View the last transaction
         </a>
       )}

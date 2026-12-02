@@ -1,3 +1,5 @@
+import { fmtUsdc } from "@/lib/solana";
+
 // Serializable view of on-chain state, safe to pass from server to client components.
 export type ClaimView = {
   id: number;
@@ -81,4 +83,56 @@ export function timeLeft(toSec: number, nowSec: number) {
   if (d > 0) return `${d}d ${h}h`;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m ${s % 60}s`;
+}
+
+/** Share of stake vs fade, for the two-sided bar. */
+export function stanceOf(c: ClaimView) {
+  const total = c.stake + c.fadeTotal;
+  const fadePct = total > 0 ? Math.round((c.fadeTotal / total) * 100) : 0;
+  return { backPct: 100 - fadePct, fadePct, total };
+}
+
+/** Percent of a window still left (0–100). */
+export function windowLeftPct(toSec: number, fromSec: number, nowSec: number) {
+  const w = Math.max(1, toSec - fromSec);
+  return Math.max(0, Math.min(100, ((toSec - nowSec) / w) * 100));
+}
+
+export type ActivityItem = { key: string; handle: string; line: string };
+
+/** Live tape lines derived from on-chain claim state. No invented events. */
+export function activityOf(claims: ClaimView[], nowSec: number): ActivityItem[] {
+  const out: ActivityItem[] = [];
+  for (const c of claims) {
+    const phase = phaseOf(c, nowSec);
+    if (phase === "waiting") out.push({ key: `${c.id}-wait`, handle: c.handle, line: "put a take on the record" });
+    else if (phase === "backed" || phase === "settling") {
+      out.push({ key: `${c.id}-back`, handle: c.handle, line: `backed it with ${fmtUsdc(c.stake)} dUSDC` });
+      if (c.fadeTotal > 0) {
+        const who = c.faders === 1 ? "1 person faded" : `${c.faders} people faded`;
+        out.push({ key: `${c.id}-fade`, handle: c.handle, line: `${who} ${fmtUsdc(c.fadeTotal)} dUSDC` });
+      }
+    } else if (phase === "unbacked" || phase === "lapsed") {
+      out.push({ key: `${c.id}-out`, handle: c.handle, line: "wouldn't back it" });
+    } else if (phase === "right") out.push({ key: `${c.id}-ok`, handle: c.handle, line: "backed it, and was right" });
+    else if (phase === "wrong") out.push({ key: `${c.id}-no`, handle: c.handle, line: "backed it, and was wrong" });
+  }
+  return out;
+}
+
+export type BoardRow = { handle: string; backed: number; unbacked: number; right: number; wrong: number; waiting: number };
+
+export function backersBoard(claims: ClaimView[], nowSec: number): BoardRow[] {
+  const map = new Map<string, BoardRow>();
+  for (const c of claims) {
+    const r = map.get(c.handle) ?? { handle: c.handle, backed: 0, unbacked: 0, right: 0, wrong: 0, waiting: 0 };
+    const phase = phaseOf(c, nowSec);
+    if (phase === "waiting") r.waiting++;
+    else if (phase === "unbacked" || phase === "lapsed") r.unbacked++;
+    else if (phase === "right") { r.backed++; r.right++; }
+    else if (phase === "wrong") { r.backed++; r.wrong++; }
+    else { r.backed++; }
+    map.set(c.handle, r);
+  }
+  return [...map.values()].sort((a, b) => b.backed - a.backed || b.right - a.right || a.unbacked - b.unbacked || a.handle.localeCompare(b.handle)).slice(0, 5);
 }
