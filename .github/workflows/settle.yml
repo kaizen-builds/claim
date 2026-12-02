@@ -1,0 +1,30 @@
+# Keeper: settle due price claims and keep each claim's pm-AMM market in step.
+# Vercel Hobby only runs the same route once a day, so this job covers the 5-minute
+# Pyth settlement window. CRON_SECRET is a repo secret (never committed).
+name: settle
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the settle keeper
+        env:
+          APP_URL: https://claimonsol.vercel.app
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set +x
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET is not set on this repo."
+            exit 1
+          fi
+          # -f: fail on HTTP errors; do not print the Authorization header.
+          code=$(curl -sS -o /tmp/settle.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "$APP_URL/api/cron/settle")
+          python3 -c 'import json,sys; d=json.load(open("/tmp/settle.json")); print("status", sys.argv[1], "checked", d.get("checked"), "results", len(d.get("results") or []), "markets", len(d.get("markets") or []))' "$code"
+          test "$code" = "200"

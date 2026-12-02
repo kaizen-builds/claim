@@ -262,7 +262,7 @@ npx tsx scripts/bot-dry-run.ts https://x.com/<user>/status/<id> --tagger <you>  
 | `POST /api/link` | demo handle link: the wallet signs a message, the attestor links the handle on-chain |
 | `POST /api/draft` | claim draft from a post link or text (above) |
 | `POST /api/settle/<id>` | settles a due price claim with `resolve_with_pyth` (the program checks everything; the server only pays the fee) |
-| `GET /api/cron/settle` | keeper: settles every due price claim, opens markets for backed claims, mirrors settled outcomes into their markets (`Authorization: Bearer $CRON_SECRET`) |
+| `GET /api/cron/settle` | keeper: settles every due price claim, opens markets for backed claims, mirrors settled outcomes into their markets (`Authorization: Bearer $CRON_SECRET`). Vercel Hobby runs this once a day (`app/vercel.json`); a GitHub Actions schedule (`.github/workflows/settle.yml`, every 5 minutes) covers the 5-minute Pyth window |
 | `GET /api/bot/mentions` | X tag bot poll (`Authorization: Bearer $CRON_SECRET`, `?since_id=`) |
 
 ### Environment
