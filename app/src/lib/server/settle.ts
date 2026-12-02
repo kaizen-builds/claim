@@ -6,6 +6,7 @@ import { address, getBase64Encoder } from "@solana/kit";
 import { findProfilePda, getResolveWithPythInstructionAsync } from "@/claim-client";
 import { feedById } from "@/lib/feeds";
 import { chainNow, getClaim, rpc } from "@/lib/server/chain";
+import { mirrorResolution } from "@/lib/server/market";
 import { sendAsOps } from "@/lib/server/ops";
 import { findClaimPda } from "@/lib/solana";
 
@@ -42,5 +43,8 @@ export async function settlePriceClaim(id: number): Promise<SettleResult> {
   const signature = await sendAsOps([
     await getResolveWithPythInstructionAsync({ profile, claim: await findClaimPda(id), priceUpdate: address(feed.push) }),
   ]);
+  // Same outcome into the claim's pm-AMM market (best effort; the cron retries).
+  const settled = await getClaim(id);
+  if (settled) await mirrorResolution(settled, await chainNow()).catch(() => null);
   return { ok: true, signature, price: String(Number(px.price) * 10 ** px.expo) };
 }

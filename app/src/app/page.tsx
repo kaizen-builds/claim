@@ -7,6 +7,7 @@ import { DemoBanner, Footer, Header, btnGhost, btnPrimary } from "@/components/H
 import { RecordFeed } from "@/components/RecordFeed";
 import { BOT_HANDLE, BOT_URL } from "@/lib/botHandle";
 import { chainNow, listClaims } from "@/lib/server/chain";
+import { oddsFor } from "@/lib/server/market";
 import { resolveXProfiles } from "@/lib/server/xProfile";
 import { isDemoHandle } from "@/lib/solana";
 import type { ClaimView } from "@/lib/view";
@@ -49,7 +50,7 @@ async function Feed() {
   return (
     <>
       {claims.some((c) => isDemoHandle(c.handle)) && <div className="mt-8"><DemoBanner /></div>}
-      <RecordFeed claims={claims} now={now} profiles={profiles} />
+      <RecordFeed claims={claims} now={now} profiles={profiles} odds={await oddsFor(claims, now).catch(() => ({}))} />
     </>
   );
 }

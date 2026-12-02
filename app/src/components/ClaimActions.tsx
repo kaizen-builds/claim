@@ -25,7 +25,7 @@ type Pos = { amount: number; claimed: boolean } | null;
 
 const btn = "w-full rounded-full py-4 text-base font-bold disabled:opacity-40";
 
-export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView; phase: Phase; profileWallet: string | null }) {
+export function ClaimActions({ claim, phase, profileWallet, hasMarket = false }: { claim: ClaimView; phase: Phase; profileWallet: string | null; hasMarket?: boolean }) {
   const router = useRouter();
   const t = useWalletTools();
   const { me, signer, dusdc, busy, error, run, faucet, lastSig } = t;
@@ -93,22 +93,24 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
   if (!me) {
     body = (
       <div className="space-y-3">
-        {(phase === "waiting" || phase === "backed") && (
+        {phase === "waiting" && (
           <div className="grid grid-cols-2 gap-3">
             <div className={`rounded-[1.25rem] px-4 py-5 text-center ${"bg-yes-bg text-yes-fg"}`}>
-              <div className="text-sm font-semibold">{phase === "backed" ? "Backed" : "Back it"}</div>
+              <div className="text-sm font-semibold">Back it</div>
               <div className="mt-1 font-mono text-xs opacity-80">{fmtUsdc(claim.stake)} dUSDC</div>
             </div>
-            <div className={`rounded-[1.25rem] px-4 py-5 text-center ${phase === "backed" ? "bg-no-bg text-no-fg" : "bg-muted-bg text-muted"}`}>
+            <div className="rounded-[1.25rem] bg-muted-bg px-4 py-5 text-center text-muted">
               <div className="text-sm font-semibold">Fade it</div>
-              <div className="mt-1 font-mono text-xs opacity-80">{phase === "waiting" ? "Opens once they back it" : `Up to ${fmtUsdc(remaining)} open`}</div>
+              <div className="mt-1 font-mono text-xs opacity-80">Market opens once they back it</div>
             </div>
           </div>
         )}
-        <div className="rounded-[1.5rem] glass p-5 text-center">
-          <p className="text-sm text-muted">Connect a wallet to back, fade or settle this claim.</p>
-          <ConnectWalletButton className="mt-4 w-full sm:w-auto" />
-        </div>
+        {phase !== "backed" && (
+          <div className="rounded-[1.5rem] glass p-5 text-center">
+            <p className="text-sm text-muted">Connect a wallet to back, fade or settle this claim.</p>
+            <ConnectWalletButton className="mt-4 w-full sm:w-auto" />
+          </div>
+        )}
       </div>
     );
   } else if (phase === "waiting") {
@@ -117,16 +119,19 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             disabled={busy !== null || (dusdc ?? 0) < claim.stake}
-            onClick={async () =>
-              done(await run("back", async () => [
+            onClick={async () => {
+              const sig = await run("back", async () => [
                 await getBackClaimInstructionAsync({ author: signer!, profile: await profile(), claim: claimAddr, authorToken: await myAta(), mint }),
-              ]))
-            }
+              ]);
+              // Backed: open the claim's pm-AMM market so anyone can back or fade at live odds.
+              if (sig) await fetch(`/api/market/${claim.id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "ensure" }) }).catch(() => {});
+              await done(sig);
+            }}
             className={`${btn} bg-yes-bg text-yes-fg`}
           >
             {busy === "back" ? "Confirm in your wallet…" : `Back it: lock ${fmtUsdc(claim.stake)} dUSDC`}
           </button>
-          <div className="rounded-full border border-border bg-muted-bg px-5 py-4 text-center text-sm text-muted">Fade it opens once this is backed</div>
+          <div className="rounded-full border border-border bg-muted-bg px-5 py-4 text-center text-sm text-muted">The fade market opens once this is backed</div>
         </div>
         {needFunds(claim.stake)}
       </>
@@ -159,19 +164,18 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
     );
   } else if (phase === "backed") {
     body = isBacker ? (
-      <p className="rounded-[1.5rem] bg-yes-bg p-6 text-yes-fg">You backed this. {fmtUsdc(remaining)} dUSDC of your stake is still open to faders.</p>
-    ) : remaining <= 0 ? (
-      <p className="rounded-[1.5rem] bg-muted-bg p-6 text-muted">The author&apos;s stake is fully matched. No room left to fade.</p>
-    ) : (
-      <>
-        <div className="flex gap-3">
+      <p className="rounded-[1.5rem] bg-yes-bg p-6 text-yes-fg">You backed this with {fmtUsdc(claim.stake)} dUSDC. You can also buy Back shares in the market above.</p>
+    ) : remaining <= 0 ? null : (
+      <details className="rounded-[1.5rem] glass p-5" open={!hasMarket}>
+        <summary className="cursor-pointer text-sm font-semibold text-foreground">Or match the author&apos;s bond 1v1 ({fmtUsdc(remaining)} dUSDC open)</summary>
+        <div className="mt-4 flex gap-3">
           <input
             type="number"
             min="0.01"
             max={remaining / 1e6}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-32 rounded-full border border-border bg-muted-bg px-5 font-mono outline-none focus:border-primary"
+            className="w-28 rounded-full border border-border bg-muted-bg px-4 font-mono outline-none focus:border-primary"
           />
           <button
             disabled={busy !== null || !(Number(amount) > 0) || Number(amount) * 1e6 > remaining || (dusdc ?? 0) < Number(amount) * 1e6}
@@ -189,13 +193,13 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
             }
             className={`${btn} flex-1 bg-no-bg text-no-fg`}
           >
-            {busy === "fade" ? "Confirm in your wallet…" : `Fade @${claim.handle}`}
+            {busy === "fade" ? "Confirm in your wallet…" : "Match the bond"}
           </button>
         </div>
-        <p className="mt-2 text-sm text-muted">Even money: if they&apos;re wrong you get 2× back. Up to {fmtUsdc(remaining)} dUSDC is open.</p>
-        {position && <p className="mt-1 text-sm text-muted">You&apos;ve faded {fmtUsdc(position.amount)} dUSDC so far.</p>}
+        <p className="mt-2 text-sm text-muted">Even money against the author&apos;s own stake, held by the Claim program: 2× back if they&apos;re wrong.</p>
+        {position && <p className="mt-1 text-sm text-muted">You&apos;ve matched {fmtUsdc(position.amount)} dUSDC so far.</p>}
         {needFunds(Number(amount) * 1e6)}
-      </>
+      </details>
     );
   } else if (phase === "settling" && claim.price) {
     body = <SettleWithPyth id={claim.id} pair={claim.price.pair} onDone={() => router.refresh()} />;

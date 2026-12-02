@@ -5,14 +5,16 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { lineFieldDataUri } from "@/components/lineField";
 import { MARK_PATH } from "@/components/Logo";
-import { chainNow, getClaim } from "@/lib/server/chain";
+import { chainNow, getClaim, listClaims } from "@/lib/server/chain";
+import { getMarket } from "@/lib/server/market";
+import { pct, stateOf } from "@/lib/market";
 import { CLUSTER, fmtUsdc, isDemoHandle } from "@/lib/solana";
 import { embedProfileImage, resolveXProfile } from "@/lib/server/xProfile";
 import { avatarHue, avatarInitial } from "@/lib/xProfile";
-import { phaseOf, stanceOf, type Phase } from "@/lib/view";
+import { phaseOf, repLine, repOf, stanceOf, type Phase } from "@/lib/view";
 
 const stamp: Record<Phase, { text: string; fg: string; bg: string }> = {
-  waiting: { text: "24h to back it", fg: "#4A5068", bg: "#ECEEF7" },
+  waiting: { text: "Unclaimed", fg: "#4A5068", bg: "#ECEEF7" },
   lapsed: { text: "Wouldn't back it", fg: "#A32A13", bg: "#FDE5DE" },
   unbacked: { text: "Wouldn't back it", fg: "#A32A13", bg: "#FDE5DE" },
   backed: { text: "Backed", fg: "#1B33A6", bg: "#E3E9FB" },
@@ -50,7 +52,11 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
   const { id } = await ctx.params;
   const claim = /^\d+$/.test(id) ? await getClaim(Number(id)) : null;
   if (!claim) return new Response("not found", { status: 404 });
-  const [now, xProfile, fontData] = await Promise.all([chainNow(), resolveXProfile(claim.handle), loadFonts().catch(() => [])]);
+  const [now, xProfile, fontData, all, market] = await Promise.all([
+    chainNow(), resolveXProfile(claim.handle), loadFonts().catch(() => []), listClaims().catch(() => []), getMarket(claim.id).catch(() => null),
+  ]);
+  const rep = repLine(repOf(all, claim.handle, now));
+  const odds = market ? stateOf(market, now).price : null;
   const phase = phaseOf(claim, now);
   const s = stamp[phase];
   const wide = new URL(req.url).searchParams.get("format") === "wide";
@@ -62,7 +68,9 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
   const who = xProfile.name && !demo ? xProfile.name : `@${claim.handle}`;
   const dim = phase === "unbacked" || phase === "lapsed";
   const showBar = !dim && phase !== "waiting";
-  const { backPct, fadePct } = stanceOf(claim);
+  const stance = stanceOf(claim);
+  const backPct = odds === null ? stance.backPct : Math.round(odds * 100);
+  const fadePct = 100 - backPct;
   const lines = lineFieldDataUri(w, h, wide ? 14 : 16, 3.2, 1, "#0C0D14", "#2340C8", 0.1);
 
   return new ImageResponse(
@@ -79,7 +87,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
               )}
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <span style={{ fontSize: 30, fontWeight: 500, letterSpacing: -0.8 }}>{who}</span>
-                <span style={{ fontSize: 22, color: "#5B6070" }}>{xProfile.name && !demo ? `@${claim.handle} said` : "said"}</span>
+                <span style={{ fontSize: 22, color: "#5B6070" }}>{xProfile.name && !demo ? `@${claim.handle} · ` : ""}{rep}</span>
               </div>
               {demo && <span style={{ fontSize: 18, color: "#4A5068", border: "2px solid rgba(154,161,181,0.7)", background: "#ECEEF7", padding: "4px 12px", borderRadius: 8, letterSpacing: 3 }}>DEMO</span>}
             </div>
@@ -100,7 +108,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <span style={{ fontSize: 48, fontWeight: 400, letterSpacing: -1.6 }}>{fmtUsdc(claim.stake)} dUSDC</span>
-                <span style={{ fontSize: 22, color: "#5B6070" }}>{claim.fadeTotal > 0 ? `${fmtUsdc(claim.fadeTotal)} faded by ${claim.faders}` : "author's stake"} · {claim.price ? `Pyth ${claim.price.pair} · ` : ""}{CLUSTER}</span>
+                <span style={{ fontSize: 22, color: "#5B6070" }}>{odds !== null ? `market ${pct(odds)} right / ${pct(1 - odds)} wrong` : claim.fadeTotal > 0 ? `${fmtUsdc(claim.fadeTotal)} faded by ${claim.faders}` : "author's stake"} · {claim.price ? `Pyth ${claim.price.pair} · ` : ""}{CLUSTER}</span>
               </div>
               <div style={{ display: "flex", background: s.bg, color: s.fg, fontSize: 28, fontWeight: 500, padding: "12px 26px", borderRadius: 999 }}>{s.text}</div>
             </div>

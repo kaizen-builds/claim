@@ -4,6 +4,7 @@
 // as a Blink). Dry-run by default: it never posts unless X_BOT_LIVE=1 and the
 // user-context credentials are set.
 import { BOT_HANDLE } from "@/lib/botHandle";
+import { isOptedOut } from "@/lib/server/optout";
 import { createHmac, randomBytes } from "node:crypto";
 import { fetchConfig, findConfigPda, getCreateClaimInstructionAsync, getCreatePriceClaimInstructionAsync } from "@/claim-client";
 import { feedBySymbol, toFixedPoint } from "@/lib/feeds";
@@ -46,6 +47,7 @@ export async function createFromDraft(post: Post, draft: Draft): Promise<{ id: n
   const id = Number(cfg.data.claimCount);
   const handle = post.handle.toLowerCase();
   if (!handleOk(handle)) throw new Error(`Can't use handle @${post.handle}`);
+  if (isOptedOut(handle)) throw new Error(`@${handle} has opted out of Claim`);
   const common = {
     creator: ops, claim: await findClaimPda(id), mint: DUSDC_MINT, handle, text: draft.question, source: draft.source.slice(0, 200) || "Named in the post",
     postUrl: post.url, stake: BigInt(draft.suggestedStake) * 1_000_000n, resolvesAt: BigInt(Math.floor(Date.parse(draft.deadline) / 1000)),

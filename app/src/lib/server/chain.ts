@@ -17,6 +17,7 @@ import {
 import { feedById, formatFixed } from "@/lib/feeds";
 import { PROGRAM_ID, RPC_URL, findClaimPda } from "@/lib/solana";
 import type { ClaimView, PriceView, ProfileView } from "@/lib/view";
+import { isOptedOut } from "@/lib/server/optout";
 
 export const rpc = createSolanaRpc(RPC_URL);
 const DEFAULT = "11111111111111111111111111111111";
@@ -102,7 +103,7 @@ export async function listClaims(): Promise<ClaimView[]> {
   const dec = getClaimDecoder();
   return accounts
     .map((a) => toView(a.pubkey, dec.decode(getBase64Encoder().encode(a.account.data[0])), terms.get(a.pubkey) ?? null))
-    .filter((c) => !c.handle.startsWith("e2e_")) // automated test claims, kept off the public feed
+    .filter((c) => !c.handle.startsWith("e2e_") && !isOptedOut(c.handle)) // test claims and opted-out authors stay off the feed
     .sort((a, b) => b.id - a.id);
 }
 
@@ -111,6 +112,7 @@ export async function getClaim(id: number): Promise<ClaimView | null> {
   const info = await rpc.getAccountInfo(pda, { encoding: "base64" }).send();
   if (!info.value || info.value.owner !== PROGRAM_ID) return null;
   const c = getClaimDecoder().decode(getBase64Encoder().encode(info.value.data[0]));
+  if (isOptedOut(c.handle)) return null;
   const terms = c.resolver === DEFAULT ? await getTerms(pda) : null;
   return toView(pda, c, terms);
 }

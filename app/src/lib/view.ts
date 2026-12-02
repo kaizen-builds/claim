@@ -64,7 +64,7 @@ export function phaseOf(c: ClaimView, nowSec: number): Phase {
 }
 
 export const phaseCopy: Record<Phase, { label: string; tone: string }> = {
-  waiting: { label: "Waiting on the author", tone: "bg-tag text-gold-fg" },
+  waiting: { label: "Unclaimed", tone: "bg-tag text-gold-fg" },
   lapsed: { label: "Wouldn't back it", tone: "bg-no-bg text-no-fg" },
   backed: { label: "Backed", tone: "bg-yes-bg text-yes-fg" },
   settling: { label: "Awaiting result", tone: "bg-muted-bg text-foreground" },
@@ -135,4 +135,58 @@ export function backersBoard(claims: ClaimView[], nowSec: number): BoardRow[] {
     map.set(c.handle, r);
   }
   return [...map.values()].sort((a, b) => b.backed - a.backed || b.right - a.right || a.unbacked - b.unbacked || a.handle.localeCompare(b.handle)).slice(0, 5);
+}
+
+/** Back windows shorter than a day only happen when demo timing is switched on. */
+export const FULL_BACK_WINDOW = 86_400;
+export const isDemoTiming = (c: ClaimView) => c.backBy - c.createdAt < FULL_BACK_WINDOW;
+
+/** Hit rate stays hidden until a handle has this many settled claims. */
+export const MIN_SETTLED_FOR_HIT_RATE = 5;
+
+export type Rep = {
+  handle: string;
+  backed: number;
+  ducked: number;
+  pending: number;
+  right: number;
+  wrong: number;
+  settled: number;
+  /** null until MIN_SETTLED_FOR_HIT_RATE settled claims. */
+  hitRate: number | null;
+  /** Author stake locked across backed claims, base units. */
+  staked: number;
+};
+
+/** Reputation from on-chain claim state (the program's Claim accounts), per handle. */
+export function repOf(claims: ClaimView[], handle: string, nowSec: number): Rep {
+  const r: Rep = { handle, backed: 0, ducked: 0, pending: 0, right: 0, wrong: 0, settled: 0, hitRate: null, staked: 0 };
+  for (const c of claims) {
+    if (c.handle !== handle) continue;
+    const p = phaseOf(c, nowSec);
+    if (p === "waiting") r.pending++;
+    else if (p === "unbacked" || p === "lapsed") r.ducked++;
+    else {
+      r.backed++;
+      r.staked += c.stake;
+      if (p === "right") r.right++;
+      if (p === "wrong") r.wrong++;
+    }
+  }
+  r.settled = r.right + r.wrong;
+  if (r.settled >= MIN_SETTLED_FOR_HIT_RATE) r.hitRate = r.right / r.settled;
+  return r;
+}
+
+export function repMap(claims: ClaimView[], nowSec: number): Record<string, Rep> {
+  const out: Record<string, Rep> = {};
+  for (const h of new Set(claims.map((c) => c.handle))) out[h] = repOf(claims, h, nowSec);
+  return out;
+}
+
+/** "7 backed, 3 ducked" plus the hit rate once it means something. */
+export function repLine(r: Rep): string {
+  const parts = [`${r.backed} backed`, `${r.ducked} ducked`];
+  if (r.hitRate !== null) parts.push(`${Math.round(r.hitRate * 100)}% hit`);
+  return parts.join(", ");
 }

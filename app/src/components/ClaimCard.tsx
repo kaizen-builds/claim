@@ -3,11 +3,27 @@
 import Link from "next/link";
 import { fmtUsdc, isDemoHandle } from "@/lib/solana";
 import { avatarHue, avatarInitial, type XProfile } from "@/lib/xProfile";
-import { type ClaimView, type Phase, phaseCopy, phaseOf, stanceOf, timeLeft, windowLeftPct } from "@/lib/view";
+import { type ClaimView, type Phase, type Rep, isDemoTiming, phaseCopy, phaseOf, repLine, stanceOf, timeLeft, windowLeftPct } from "@/lib/view";
 
 export function StatusPill({ phase }: { phase: Phase }) {
   const s = phaseCopy[phase];
   return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[12px] font-medium ${s.tone}`}>{s.label}</span>;
+}
+
+/** Reputation badge for the author line: "7 backed, 3 ducked" (+ hit rate after 5 settled). */
+export function RepBadge({ rep }: { rep?: Rep | null }) {
+  if (!rep || rep.backed + rep.ducked === 0) return null;
+  const tone = rep.ducked > rep.backed ? "border-no/40 text-no-fg" : "border-yes/30 text-yes-fg";
+  return (
+    <span title="From on-chain claims: backed vs ducked, hit rate after 5 settled" className={`inline-flex shrink-0 items-center rounded-md border bg-white/70 px-1.5 py-0.5 font-mono text-[10px] tracking-tight ${tone}`}>
+      {repLine(rep)}
+    </span>
+  );
+}
+
+export function DemoTimingTag({ claim }: { claim: ClaimView }) {
+  if (!isDemoTiming(claim)) return null;
+  return <span className="rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-primary">demo timing</span>;
 }
 
 export function DemoTag({ handle }: { handle: string }) {
@@ -78,7 +94,7 @@ export function VerifiedMark({ size = 14 }: { size?: number }) {
   );
 }
 
-export function HandleLine({ handle, profile, size = "sm", inverted = false }: { handle: string; profile?: XProfile | null; size?: "sm" | "md"; inverted?: boolean }) {
+export function HandleLine({ handle, profile, size = "sm", inverted = false, rep }: { handle: string; profile?: XProfile | null; size?: "sm" | "md"; inverted?: boolean; rep?: Rep | null }) {
   const name = !isDemoHandle(handle) ? profile?.name : null;
   const verified = !isDemoHandle(handle) && !!profile?.verified;
   return (
@@ -89,13 +105,14 @@ export function HandleLine({ handle, profile, size = "sm", inverted = false }: {
         <DemoTag handle={handle} />
       </span>
       {name && <span className={`block truncate text-xs ${inverted ? "text-white/55" : "text-muted"}`}>@{handle}</span>}
+      {rep && <span className="mt-1 block"><RepBadge rep={rep} /></span>}
     </span>
   );
 }
 
 
 /** Two-sided back/fade split, or a depleting window if the author hasn't backed yet. */
-export function StanceBar({ claim, phase, now, large = false }: { claim: ClaimView; phase: Phase; now: number; large?: boolean }) {
+export function StanceBar({ claim, phase, now, large = false, odds = null }: { claim: ClaimView; phase: Phase; now: number; large?: boolean; odds?: number | null }) {
   const unbacked = phase === "unbacked" || phase === "lapsed";
   if (unbacked) return null;
   if (phase === "waiting") {
@@ -105,13 +122,35 @@ export function StanceBar({ claim, phase, now, large = false }: { claim: ClaimVi
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className={`font-mono font-semibold tabular-nums text-foreground ${large ? "text-2xl" : "text-base"}`}>{timeLeft(claim.backBy, now)}</div>
-            <div className="text-xs text-muted">to back it</div>
+            <div className="flex items-center gap-1.5 text-xs text-muted">to back it <DemoTimingTag claim={claim} /></div>
           </div>
           <div className="font-mono text-xs text-muted">{fmtUsdc(claim.stake)} dUSDC at stake</div>
         </div>
         <div className={`mt-2 overflow-hidden rounded-full bg-muted-bg ${large ? "h-2" : "h-1.5"}`}>
           <div className="h-full rounded-full bg-yes" style={{ width: `${left}%` }} />
         </div>
+      </div>
+    );
+  }
+  if (odds !== null && odds !== undefined) {
+    const y = Math.round(odds * 100);
+    return (
+      <div className={large ? "mt-6" : "mt-5"}>
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <div className={`font-semibold tabular-nums text-yes-fg ${large ? "text-2xl" : "text-base"}`}>{y}%</div>
+            <div className="text-xs text-muted">say they&apos;re right</div>
+          </div>
+          <div className="text-right">
+            <div className={`font-semibold tabular-nums text-no-fg ${large ? "text-2xl" : "text-base"}`}>{100 - y}%</div>
+            <div className="text-xs text-muted">say they&apos;re wrong</div>
+          </div>
+        </div>
+        <div className={`mt-2 flex overflow-hidden rounded-full bg-muted-bg ${large ? "h-2.5" : "h-2"}`}>
+          <div className="h-full bg-yes" style={{ width: `${y}%` }} />
+          <div className="h-full bg-no" style={{ width: `${100 - y}%` }} />
+        </div>
+        <p className="mt-2 text-xs text-muted">pm-AMM odds · {clockLine(claim, phase, now)} · {fmtUsdc(claim.stake)} dUSDC bond</p>
       </div>
     );
   }
@@ -139,7 +178,7 @@ export function StanceBar({ claim, phase, now, large = false }: { claim: ClaimVi
   );
 }
 
-export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: number; profile?: XProfile | null }) {
+export function ClaimCard({ claim, now, profile, rep, odds = null }: { claim: ClaimView; now: number; profile?: XProfile | null; rep?: Rep | null; odds?: number | null }) {
   const phase = phaseOf(claim, now);
   const unbacked = phase === "unbacked" || phase === "lapsed";
   return (
@@ -150,7 +189,7 @@ export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: numb
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2 text-sm text-muted">
           <Avatar handle={claim.handle} size={26} image={profile?.image} />
-          <HandleLine handle={claim.handle} profile={profile} />
+          <HandleLine handle={claim.handle} profile={profile} rep={rep} />
         </span>
         <StatusPill phase={phase} />
       </div>
@@ -160,7 +199,7 @@ export function ClaimCard({ claim, now, profile }: { claim: ClaimView; now: numb
           <span className="h-1 w-1 rounded-full bg-primary" /> Settles via Pyth {claim.price.pair}
         </span>
       )}
-      {!unbacked && <StanceBar claim={claim} phase={phase} now={now} />}
+      {!unbacked && <StanceBar claim={claim} phase={phase} now={now} odds={odds} />}
       {unbacked && (
         <div className="mt-5 pr-28 font-mono text-sm text-muted">{fmtUsdc(claim.stake)} dUSDC never locked</div>
       )}

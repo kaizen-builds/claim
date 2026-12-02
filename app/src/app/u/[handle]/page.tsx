@@ -6,6 +6,9 @@ import { NumberTicker } from "@/components/NumberTicker";
 import { Footer, Header } from "@/components/Header";
 import { chainNow, getProfile, listClaims } from "@/lib/server/chain";
 import { resolveXProfile, resolveXProfiles } from "@/lib/server/xProfile";
+import { fmtUsdc } from "@/lib/solana";
+import { oddsFor } from "@/lib/server/market";
+import { MIN_SETTLED_FOR_HIT_RATE, repOf } from "@/lib/view";
 
 async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) {
   await connection();
@@ -13,11 +16,13 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
   const [profile, all, now, xProfile] = await Promise.all([getProfile(handle), listClaims(), chainNow(), resolveXProfile(handle)]);
   const claims = all.filter((c) => c.handle === handle);
   const claimProfiles = await resolveXProfiles(claims.map((c) => c.handle));
+  const rep = repOf(all, handle, now);
+  const odds = await oddsFor(claims, now).catch(() => ({} as Record<number, number>));
   const stats = [
-    { label: "backed", value: profile?.backed ?? 0 },
-    { label: "wouldn't back it", value: profile?.unbacked ?? 0, warn: true },
-    { label: "right", value: profile?.right ?? 0 },
-    { label: "wrong", value: profile?.wrong ?? 0 },
+    { label: "backed", value: rep.backed },
+    { label: "ducked (wouldn't back it)", value: rep.ducked, warn: true },
+    { label: "right", value: rep.right },
+    { label: "wrong", value: rep.wrong },
   ];
   return (
     <>
@@ -44,10 +49,17 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
           </div>
         ))}
       </div>
+      <p className="mt-4 text-sm text-muted">
+        {fmtUsdc(rep.staked)} dUSDC staked across backed claims ·{" "}
+        {rep.hitRate === null
+          ? `hit rate shows after ${MIN_SETTLED_FOR_HIT_RATE} settled claims (${rep.settled} so far)`
+          : `${Math.round(rep.hitRate * 100)}% hit rate on ${rep.settled} settled`}
+        {rep.pending > 0 ? ` · ${rep.pending} unclaimed` : ""}
+      </p>
       <h2 className="display mt-16 text-[1.8rem] sm:text-[2.2rem]">Claims about @{handle}</h2>
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         {claims.map((c) => (
-          <ClaimCard key={c.id} claim={c} now={now} profile={claimProfiles[c.handle]} />
+          <ClaimCard key={c.id} claim={c} now={now} profile={claimProfiles[c.handle]} rep={rep} odds={odds[c.id] ?? null} />
         ))}
       </div>
       {claims.length === 0 && <p className="mt-10 text-muted">No claims about @{handle} yet.</p>}

@@ -1,4 +1,4 @@
-// Devnet faucet: 100 test dUSDC per request, plus a small SOL drip for fees if the wallet is empty.
+// Devnet faucet: 100 test dUSDC per request (+ 1,000 mUSDC for the fade market when allowed), plus a small SOL drip for fees if the wallet is empty.
 import { address, isAddress, lamports, type Instruction } from "@solana/kit";
 import { getTransferSolInstruction } from "@solana-program/system";
 import {
@@ -9,6 +9,7 @@ import {
 } from "@solana-program/token";
 import { NextResponse } from "next/server";
 import { rpc } from "@/lib/server/chain";
+import { marketFaucet } from "@/lib/server/market";
 import { getOps, sendAsOps } from "@/lib/server/ops";
 import { DUSDC_MINT } from "@/lib/solana";
 
@@ -38,7 +39,9 @@ export async function POST(req: Request) {
     const drip = userSol < 10_000_000n && opsSol > 500_000_000n;
     if (drip) ixs.push(getTransferSolInstruction({ source: ops, destination: owner, amount: lamports(DRIP) }));
     const signature = await sendAsOps(ixs);
-    return NextResponse.json({ signature, dusdc: 100, sol: drip ? 0.05 : 0 });
+    // Also 1,000 mUSDC for the fade market (pm-AMM devnet faucet, once an hour per wallet).
+    const m = await marketFaucet(wallet).catch(() => ({ ok: false }));
+    return NextResponse.json({ signature, dusdc: 100, musdc: m.ok ? 1000 : 0, sol: drip ? 0.05 : 0 });
   } catch (e) {
     last.delete(wallet);
     return NextResponse.json({ error: (e as Error).message.split("\n")[0] }, { status: 500 });

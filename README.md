@@ -101,8 +101,73 @@ flowchart LR
 | `resolve_with_pyth` | anyone | price claims: checks the account is owned by the Pyth receiver, fully verified, the right feed, and published within 5 minutes after the deadline; compares exactly (i128 at a common exponent) |
 | `claim_payout` / `claim_author_payout` | faders / author | pull their share from the vault |
 
-**Payouts (even money, no fees):** author right → author takes stake + all fades. Author wrong → each fader gets 2× their
-fade, and the unmatched part of the stake goes back to the author.
+**Author's bond (even money, no fees):** the author's stake sits in the Claim program, and anyone can match it 1v1.
+Author right → author takes stake + all matches. Author wrong → each matcher gets 2× their match, and the unmatched
+part of the stake goes back to the author.
+
+## The fade market: how fades are priced and paid out
+
+Once the author backs a claim, it gets its own binary market on the **PREDICT pm-AMM** (program
+`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`, devnet, via `@pm-amm/sdk`). **Back** buys YES ("the author is right"),
+**Fade** buys NO. This is how a crowd sizes in against one author's take, and it's where the odds come from.
+
+- **Opening:** the ops key creates the market as soon as the claim is backed. It ends at the claim's deadline, starts at
+  50%, and is seeded with 200 mUSDC of liquidity. The market id is derived from the claim id, so no database is needed.
+- **Pricing:** the pm-AMM curve, `x = L(uΦ(u)+φ(u)−u)`, `y = L(uΦ(u)+φ(u))`, with the price of YES `Φ((y−x)/L)`. Each
+  trade moves the odds, and a bigger trade gets a worse average price. Liquidity decays as `L = L0·√(T−t)`, so the same
+  trade moves the odds more near the deadline, when a claim is most volatile. That's the dynamic pm-AMM's uniform-loss
+  property.
+- **Live odds and price impact:** the claim page and the Blink quote every trade with the program's own math
+  (`src/lib/market.ts`): shares out, average price, price impact, and odds before and after. Fees are included. Fills
+  match the quote exactly on devnet (`scripts/market-e2e.ts`).
+- **Fees:** 2% on the mUSDC leg, split 50% to the protocol and 50% to the market creator (the Claim ops key).
+- **Payout:** each winning share redeems for 1 mUSDC (`claim_winnings`), so a fade bought at 40% pays 2.5× if the author
+  is wrong. YES + NO can always be redeemed 1:1, and the pool's solvency is checked on every swap.
+- **Settlement stays single-sourced:** the claim settles first in the Claim program (Pyth for price claims, the named
+  resolver otherwise). The keeper then mirrors that exact outcome into the market's `resolve_market`, because the ops key
+  is the market authority. `scripts/market-cycle.ts` runs the whole loop on devnet: back, fade, settle, mirror, redeem.
+
+**Why a pm-AMM, not a pool or an order book:** a single take has no market makers waiting on it, so an order book is
+empty. A parimutuel pool has no price until it closes. A constant-product pool or LMSR bleeds its liquidity unevenly
+and is all but wiped out at expiry. The pm-AMM is built for outcome tokens: there's instant liquidity at a fair price
+from the first fade, odds react to flow, and LP losses are uniform over the claim's life.
+
+## Settling non-price claims, and disputes
+
+Price claims need nobody: the program reads Pyth. For everything else, the plan is:
+
+1. The named resolver posts the result plus a proof link on-chain (`resolve`, live today).
+2. **Dispute window (roadmap):** 24 hours, or minutes under demo timing. Anyone can dispute by posting a small bond,
+   which stops spam disputes.
+3. Undisputed → it settles. Disputed → a named fallback adjudicator (on devnet, the ops resolver key) decides. A
+   frivolous dispute loses its bond. If the adjudicator can't decide, the claim is refunded at cost.
+
+**Devnet-stage trust assumption, stated plainly:** today the resolver key settles non-price claims directly, with
+evidence on-chain and no dispute window yet. The bond and window need a program upgrade, so they're documented here
+rather than half-built. The claim page says the same thing next to every non-price source.
+
+## Consent and abuse
+
+- **Only the author can back.** Backing needs the wallet linked to the handle. Anyone can fade or match.
+- **Unclaimed, not shamed:** while the author's window is open, a claim shows as **Unclaimed**. It becomes
+  "wouldn't back it" only after the window closes.
+- **Opt out:** an author can ask for their handle to be opted out (`OPTED_OUT_HANDLES`). The app then hides every claim
+  on it, including the pages, feed, Blink and card, and the tag bot won't create new ones. On devnet this is a list kept by
+  the operator; a signed on-chain opt-out is the upgrade.
+- Claims quote public posts word for word, with a link to the source.
+
+## Reputation
+
+Profiles and the author line on every claim card show a badge computed from the on-chain Claim accounts: **backed vs
+ducked** ("7 backed, 3 ducked"; ducked means the window closed unbacked) and total stake locked. The **hit rate** only
+appears after 5 settled claims, so one lucky call isn't a track record. Seeded accounts are tagged DEMO. The share card
+shows the result, the record and the live market odds.
+
+## Demo timing
+
+`npx tsx --env-file=.env.local --tsconfig tsconfig.json scripts/demo-timing.ts 120` shrinks the on-chain back window
+for new claims (here to 2 minutes), and `… demo-timing.ts off` restores 24h. Every claim created with a short window is
+labelled **Demo timing** on screen. The fade market's minimum life is 5 minutes, so a full demo cycle takes about 6.
 
 ### Trust model (honest version)
 
@@ -133,9 +198,11 @@ Every claim page has an Action API, so a `/c/<id>` link unfurls as a Blink in an
 | Endpoint | What it does |
 |---|---|
 | `GET /actions.json` | maps `/c/*` to `/api/actions/claim/*` |
-| `GET /api/actions/claim/<id>` | Blink card: **Back it** while the author's window is open, **Fade 1 / 5 / 10 / custom** once backed, disabled when closed |
+| `GET /api/actions/claim/<id>` | Blink card: **Back it** while the author's window is open; once backed, **Back 10 / Fade 10 / Fade 50 / custom** on the pm-AMM with live odds and price impact; **Collect winnings** once settled |
 | `POST /api/actions/claim/<id>?action=back` | unsigned transaction for the linked author to lock the stake |
-| `POST /api/actions/claim/<id>?action=fade&amount=<n>` | unsigned transaction to fade (creates the token account if needed) |
+| `POST /api/actions/claim/<id>?action=buy&side=yes\|no&amount=<n>` | unsigned pm-AMM swap (creates the token accounts it needs) |
+| `POST /api/actions/claim/<id>?action=collect` | unsigned `claim_winnings` after the market settles |
+| `POST /api/actions/claim/<id>?action=fade&amount=<n>` | legacy: match the author's bond 1v1 in the Claim program |
 | `GET /api/og/claim/<id>` | the card image: Blink icon and shareable receipt (`?format=wide` for X) |
 
 ## Drafting a claim
@@ -189,11 +256,13 @@ npx tsx scripts/bot-dry-run.ts https://x.com/<user>/status/<id> --tagger <you>  
 
 | Endpoint | What it does |
 |---|---|
-| `POST /api/faucet` | mints 100 test dUSDC, plus 0.05 SOL for fees if the wallet is empty |
+| `POST /api/faucet` | mints 100 test dUSDC, plus 0.05 SOL for fees if the wallet is empty, plus 1,000 mUSDC for the market (hourly) |
+| `GET /api/market/<id>` | the claim's pm-AMM market state (`?account=` adds that wallet's mUSDC and share balances) |
+| `POST /api/market/<id>` | `{op:"buy",account,side,amount}` / `{op:"claim",account}` return instructions to sign; `{op:"ensure"}` opens the market for a backed claim; `{op:"faucet",account}` |
 | `POST /api/link` | demo handle link: the wallet signs a message, the attestor links the handle on-chain |
 | `POST /api/draft` | claim draft from a post link or text (above) |
 | `POST /api/settle/<id>` | settles a due price claim with `resolve_with_pyth` (the program checks everything; the server only pays the fee) |
-| `GET /api/cron/settle` | keeper: settles every due price claim (`Authorization: Bearer $CRON_SECRET`) |
+| `GET /api/cron/settle` | keeper: settles every due price claim, opens markets for backed claims, mirrors settled outcomes into their markets (`Authorization: Bearer $CRON_SECRET`) |
 | `GET /api/bot/mentions` | X tag bot poll (`Authorization: Bearer $CRON_SECRET`, `?since_id=`) |
 
 ### Environment
@@ -257,6 +326,9 @@ Everything in this repo was written from scratch between Dec 2 and Dec 8, 2026. 
 - [x] AI claim drafting from a post link or text, with rule-checked Pyth terms for price calls
 - [x] Pyth auto-settlement (`create_price_claim` + `resolve_with_pyth`), devnet e2e: 13 checks
 - [x] @claimonsol tag bot: free semi-automatic mode and paid automatic mode, dry-run from any post link
+- [x] Fade market on the pm-AMM: live odds, price impact, Back/Fade in the app and the Blink, outcome mirrored on settle; devnet full cycle passes (`scripts/market-cycle.ts`)
+- [x] Reputation badge (backed vs ducked, hit rate after 5 settled, total staked) on cards, profiles and the share card
+- [ ] Bonded dispute window for non-price claims (documented above)
 - [ ] Live X bot (needs the bot account's API keys), resolver console, receipt share flow, Vercel deploy
 
 ## License
