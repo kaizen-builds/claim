@@ -85,3 +85,22 @@ pub struct Position {
     pub claimed: bool,
     pub bump: u8,
 }
+
+/// Machine-checkable terms for a price claim, stored next to the Claim in its
+/// own PDA ["terms", claim] so the Claim layout never changes.
+/// The author is right when the Pyth price is strictly above (or below) the
+/// threshold. Price and threshold are both value * 10^expo.
+#[account]
+#[derive(InitSpace)]
+pub struct PriceTerms {
+    pub claim: Pubkey,
+    pub feed_id: [u8; 32],
+    pub threshold: i64,
+    pub expo: i32,
+    pub above: bool,
+    /// Filled in by resolve_with_pyth.
+    pub settled_price: i64,
+    pub settled_expo: i32,
+    pub publish_time: i64,
+    pub bump: u8,
+}

@@ -9,4 +9,5 @@
 export * from "./config";
 export * from "./position";
 export * from "./profile";
+export * from "./terms";
 export * from "./vault";

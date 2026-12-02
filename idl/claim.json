@@ -539,6 +539,197 @@
       ]
     },
     {
+      "name": "create_price_claim",
+      "discriminator": [
+        36,
+        248,
+        142,
+        181,
+        12,
+        224,
+        236,
+        143
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  102,
+                  105,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "handle"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.claim_count",
+                "account": "Config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "terms",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  101,
+                  114,
+                  109,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "claim"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "claim"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "handle",
+          "type": "string"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "source",
+          "type": "string"
+        },
+        {
+          "name": "post_url",
+          "type": "string"
+        },
+        {
+          "name": "feed_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "threshold",
+          "type": "i64"
+        },
+        {
+          "name": "expo",
+          "type": "i32"
+        },
+        {
+          "name": "above",
+          "type": "bool"
+        },
+        {
+          "name": "stake",
+          "type": "u64"
+        },
+        {
+          "name": "resolves_at",
+          "type": "i64"
+        }
+      ]
+    },
+    {
       "name": "expire_unbacked",
       "discriminator": [
         243,
@@ -977,6 +1168,98 @@
       ]
     },
     {
+      "name": "resolve_with_pyth",
+      "discriminator": [
+        19,
+        196,
+        14,
+        12,
+        198,
+        43,
+        90,
+        118
+      ],
+      "accounts": [
+        {
+          "name": "profile",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  102,
+                  105,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "claim.handle",
+                "account": "Claim"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "claim.id",
+                "account": "Claim"
+              }
+            ]
+          },
+          "relations": [
+            "terms"
+          ]
+        },
+        {
+          "name": "terms",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  101,
+                  114,
+                  109,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "claim"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "set_back_window",
       "discriminator": [
         113,
@@ -1065,6 +1348,19 @@
       ]
     },
     {
+      "name": "PriceTerms",
+      "discriminator": [
+        220,
+        229,
+        164,
+        70,
+        43,
+        183,
+        173,
+        63
+      ]
+    },
+    {
       "name": "Profile",
       "discriminator": [
         184,
@@ -1129,6 +1425,19 @@
         50,
         43,
         204
+      ]
+    },
+    {
+      "name": "ClaimSettledByPyth",
+      "discriminator": [
+        23,
+        107,
+        148,
+        165,
+        229,
+        192,
+        225,
+        252
       ]
     },
     {
@@ -1286,6 +1595,31 @@
       "code": 6022,
       "name": "Overflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6023,
+      "name": "NotPythAccount",
+      "msg": "Not a Pyth PriceUpdateV2 account"
+    },
+    {
+      "code": 6024,
+      "name": "PartialVerification",
+      "msg": "Pyth update must be fully verified"
+    },
+    {
+      "code": 6025,
+      "name": "WrongFeed",
+      "msg": "Pyth update is for a different price feed"
+    },
+    {
+      "code": 6026,
+      "name": "PriceOutsideWindow",
+      "msg": "Pyth price was not published inside the settlement window"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidThreshold",
+      "msg": "Price threshold must be positive with a sane exponent"
     }
   ],
   "types": [
@@ -1481,6 +1815,34 @@
       }
     },
     {
+      "name": "ClaimSettledByPyth",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "author_right",
+            "type": "bool"
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "ClaimStatus",
       "type": {
         "kind": "enum",
@@ -1613,6 +1975,64 @@
           {
             "name": "claimed",
             "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PriceTerms",
+      "docs": [
+        "Machine-checkable terms for a price claim, stored next to the Claim in its",
+        "own PDA [\"terms\", claim] so the Claim layout never changes.",
+        "The author is right when the Pyth price is strictly above (or below) the",
+        "threshold. Price and threshold are both value * 10^expo."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "claim",
+            "type": "pubkey"
+          },
+          {
+            "name": "feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "threshold",
+            "type": "i64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "above",
+            "type": "bool"
+          },
+          {
+            "name": "settled_price",
+            "docs": [
+              "Filled in by resolve_with_pyth."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "settled_expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
           },
           {
             "name": "bump",

@@ -33,6 +33,11 @@ jobs:
           solana-keygen new --no-bip39-passphrase --silent -o ~/.config/solana/id.json
           npm ci
           NO_DNA=1 anchor test --validator legacy
+      - name: Pyth settlement tests (LiteSVM)
+        working-directory: app
+        run: |
+          npm ci
+          npm run test:program
 
   app:
     runs-on: ubuntu-latest

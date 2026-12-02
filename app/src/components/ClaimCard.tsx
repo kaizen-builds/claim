@@ -39,6 +39,7 @@ export function ClaimCard({ claim, now }: { claim: ClaimView; now: number }) {
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-sm text-stone-500">
           @{claim.handle} <DemoTag handle={claim.handle} />
+          {claim.price && <span className="rounded-full border border-sky-200 px-2 py-0.5 text-xs text-sky-800">Pyth {claim.price.pair}</span>}
         </span>
         <StatusPill phase={phase} />
       </div>

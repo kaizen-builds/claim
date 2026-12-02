@@ -55,7 +55,7 @@ Payout (even money, no fees in MVP):
 
 ### Resolution for the demo
 
-The creator names a resolver pubkey and a resolution source string at creation (e.g. "CoinGecko ETH/USD daily close, Dec 31"). Both are on-chain and shown on every card, so everyone knows who settles and by what before money goes in. For the demo the resolver is a Claim-operated key. Stretch: Pyth price feed auto-resolution for price claims; void + refund if the resolver misses a grace window.
+The creator names a resolver pubkey and a resolution source string at creation (e.g. "CoinGecko ETH/USD daily close, Dec 31"). Both are on-chain and shown on every card, so everyone knows who settles and by what before money goes in. For the demo the resolver is a Claim-operated key. Price claims skip the human entirely: `create_price_claim` stores a Pyth feed, threshold and direction, and anyone can call `resolve_with_pyth` after the deadline with a verified Pyth price published in the next 5 minutes (built Dec 2). Still open: void + refund if a resolver misses a grace window.
 
 ### Devnet USDC
 
@@ -81,12 +81,12 @@ We create our own 6-decimal SPL mint ("dUSDC") and a faucet endpoint that mints 
 
 | Day | Goal |
 |---|---|
-| Wed Dec 2 | Toolchain, plan, program + localnet tests for all core instructions, Next.js scaffold |
-| Thu Dec 3 | Devnet deploy, dUSDC mint + faucet, TS client, wallet adapter, create + claim pages wired to devnet |
-| Fri Dec 4 | Actions/Blinks endpoints (back + fade), test in dial.to / Blink inspector, profile page |
-| Sat Dec 5 | Receipt cards (OG images), resolve flow, seeded demo claims, polish copy |
-| Sun Dec 6 | Screenshots to kaizen, fixes, push + Vercel deploy after his yes, record demo |
-| Mon Dec 7 | Video edit + voiceover, README, submission text |
+| Wed Dec 2 | ✅ Program + tests, devnet deploy, dUSDC faucet, pages, Blinks. ✅ AI drafting, Pyth auto-settlement, X tag bot (dry run) |
+| Thu Dec 3 | Live X bot once the account's keys arrive; settlement keeper on a schedule; dedicated RPC; X sign-in for handle linking (stretch) |
+| Fri Dec 4 | Resolver console for non-price claims, receipt share flow, void + refund when a resolver misses the window |
+| Sat Dec 5 | pm-AMM pricing for fades |
+| Sun Dec 6 | Site redesign, screenshots to kaizen, push + Vercel deploy after his yes |
+| Mon Dec 7 | Record demo, video edit + voiceover, README, submission text |
 | Tue Dec 8 | **Buffer.** Submit by 6 PM WAT at the latest (4 hours before close) |
 
 ## Demo script (2 min)

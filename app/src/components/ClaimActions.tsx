@@ -174,6 +174,8 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
         {needFunds(Number(amount) * 1e6)}
       </>
     );
+  } else if (phase === "settling" && claim.price) {
+    body = <SettleWithPyth id={claim.id} pair={claim.price.pair} onDone={() => router.refresh()} />;
   } else if (phase === "settling") {
     body = <p className="rounded-3xl bg-sky-50 p-6 text-sky-900">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
   } else if (phase === "right" || phase === "wrong") {
@@ -223,5 +225,29 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
         </a>
       )}
     </section>
+  );
+}
+
+function SettleWithPyth({ id, pair, onDone }: { id: number; pair: string; onDone: () => void }) {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const [msg, setMsg] = useState("");
+  return (
+    <div className="space-y-3 rounded-3xl bg-sky-50 p-6 text-sky-900">
+      <p>The deadline has passed. The program reads the Pyth {pair} price and settles it. Anyone can trigger it.</p>
+      <button
+        disabled={state === "busy"}
+        onClick={async () => {
+          setState("busy");
+          const r = await fetch(`/api/settle/${id}`, { method: "POST" });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) onDone();
+          else { setState("error"); setMsg(j.error ?? "Couldn't settle yet."); }
+        }}
+        className={`${btn} bg-sky-800`}
+      >
+        {state === "busy" ? "Reading Pyth…" : "Settle from Pyth"}
+      </button>
+      {state === "error" && <p className="text-sm">{msg}</p>}
+    </div>
   );
 }

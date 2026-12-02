@@ -13,7 +13,7 @@ import { findAssociatedTokenPda, getCreateAssociatedTokenIdempotentInstructionAs
 import { readFileSync } from "node:fs";
 import {
   CLAIM_PROGRAM_ADDRESS, ClaimStatus, fetchConfig, findConfigPda, findProfilePda, getBackClaimInstructionAsync, getClaimDecoder,
-  getCreateClaimInstructionAsync, getExpireUnbackedInstruction, getFadeInstructionAsync, getLinkHandleInstructionAsync,
+  getCreateClaimInstructionAsync, getCreatePriceClaimInstructionAsync, getExpireUnbackedInstruction, getFadeInstructionAsync, getLinkHandleInstructionAsync,
 } from "../src/claim-client";
 
 const RPC_URL = process.env.RPC_URL ?? "https://api.devnet.solana.com";
@@ -65,6 +65,18 @@ async function main() {
     return { id: id++, claim };
   };
 
+  // SEED_PRICE=1 adds one DEMO price claim that Pyth settles on its own.
+  if (process.env.SEED_PRICE) {
+    const claim = await claimPda(id);
+    await send(ops, [await getCreatePriceClaimInstructionAsync({
+      creator: ops, claim, mint: MINT, handle: "demo_frank", text: "SOL is above $100 on Dec 31, 2026 (UTC).",
+      source: "Pyth SOL/USD, first price published in the 5 minutes after the deadline", postUrl: "",
+      feedId: Uint8Array.from(Buffer.from("ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d", "hex")),
+      threshold: 100n, expo: 0, above: true, stake: 40_000_000n, resolvesAt: dec31,
+    })]);
+    console.log(`created #${id} @demo_frank (Pyth price claim)`);
+    return;
+  }
   // Lapses (no one backs it): becomes "wouldn't back it" after the window.
   if (!process.env.SEED_EXTRA) await create("demo_carol", "This memecoin does 10x by Friday. Screenshot this.", "Birdeye price at 00:00 UTC, Friday", 100, dec31);
   // Waiting on the author (SEED_EXTRA=1 adds only this one).

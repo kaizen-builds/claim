@@ -61,6 +61,16 @@ export const CLAIM_ERROR__ALREADY_PAID = 0x1784; // 6020
 export const CLAIM_ERROR__HANDLE_LOCKED = 0x1785; // 6021
 /** Overflow: Arithmetic overflow */
 export const CLAIM_ERROR__OVERFLOW = 0x1786; // 6022
+/** NotPythAccount: Not a Pyth PriceUpdateV2 account */
+export const CLAIM_ERROR__NOT_PYTH_ACCOUNT = 0x1787; // 6023
+/** PartialVerification: Pyth update must be fully verified */
+export const CLAIM_ERROR__PARTIAL_VERIFICATION = 0x1788; // 6024
+/** WrongFeed: Pyth update is for a different price feed */
+export const CLAIM_ERROR__WRONG_FEED = 0x1789; // 6025
+/** PriceOutsideWindow: Pyth price was not published inside the settlement window */
+export const CLAIM_ERROR__PRICE_OUTSIDE_WINDOW = 0x178a; // 6026
+/** InvalidThreshold: Price threshold must be positive with a sane exponent */
+export const CLAIM_ERROR__INVALID_THRESHOLD = 0x178b; // 6027
 
 export type ClaimError =
   | typeof CLAIM_ERROR__ALREADY_PAID
@@ -77,15 +87,20 @@ export type ClaimError =
   | typeof CLAIM_ERROR__INVALID_SOURCE
   | typeof CLAIM_ERROR__INVALID_STAKE
   | typeof CLAIM_ERROR__INVALID_TEXT
+  | typeof CLAIM_ERROR__INVALID_THRESHOLD
   | typeof CLAIM_ERROR__NOT_ATTESTOR
   | typeof CLAIM_ERROR__NOT_AUTHOR
   | typeof CLAIM_ERROR__NOT_BACKED
   | typeof CLAIM_ERROR__NOT_OPEN
+  | typeof CLAIM_ERROR__NOT_PYTH_ACCOUNT
   | typeof CLAIM_ERROR__NOT_RESOLVED
   | typeof CLAIM_ERROR__NOT_RESOLVER
   | typeof CLAIM_ERROR__OVERFLOW
+  | typeof CLAIM_ERROR__PARTIAL_VERIFICATION
+  | typeof CLAIM_ERROR__PRICE_OUTSIDE_WINDOW
   | typeof CLAIM_ERROR__STRING_TOO_LONG
-  | typeof CLAIM_ERROR__TOO_EARLY;
+  | typeof CLAIM_ERROR__TOO_EARLY
+  | typeof CLAIM_ERROR__WRONG_FEED;
 
 let claimErrorMessages: Record<ClaimError, string> | undefined;
 if (process.env["NODE_ENV"] !== "production") {
@@ -104,15 +119,20 @@ if (process.env["NODE_ENV"] !== "production") {
     [CLAIM_ERROR__INVALID_SOURCE]: `Resolution source must be 1-200 characters`,
     [CLAIM_ERROR__INVALID_STAKE]: `Stake must be greater than zero`,
     [CLAIM_ERROR__INVALID_TEXT]: `Claim text must be 1-280 characters`,
+    [CLAIM_ERROR__INVALID_THRESHOLD]: `Price threshold must be positive with a sane exponent`,
     [CLAIM_ERROR__NOT_ATTESTOR]: `Only the configured attestor can link handles`,
     [CLAIM_ERROR__NOT_AUTHOR]: `This wallet is not linked to the claim's author handle`,
     [CLAIM_ERROR__NOT_BACKED]: `Claim is not backed`,
     [CLAIM_ERROR__NOT_OPEN]: `Claim is not waiting to be backed`,
+    [CLAIM_ERROR__NOT_PYTH_ACCOUNT]: `Not a Pyth PriceUpdateV2 account`,
     [CLAIM_ERROR__NOT_RESOLVED]: `Claim is not resolved`,
     [CLAIM_ERROR__NOT_RESOLVER]: `Only the named resolver can resolve this claim`,
     [CLAIM_ERROR__OVERFLOW]: `Arithmetic overflow`,
+    [CLAIM_ERROR__PARTIAL_VERIFICATION]: `Pyth update must be fully verified`,
+    [CLAIM_ERROR__PRICE_OUTSIDE_WINDOW]: `Pyth price was not published inside the settlement window`,
     [CLAIM_ERROR__STRING_TOO_LONG]: `String too long`,
     [CLAIM_ERROR__TOO_EARLY]: `The claim can't be resolved before its deadline`,
+    [CLAIM_ERROR__WRONG_FEED]: `Pyth update is for a different price feed`,
   };
 }
 

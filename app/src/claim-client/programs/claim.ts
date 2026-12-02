@@ -38,6 +38,7 @@ import {
   getClaimCodec,
   getConfigCodec,
   getPositionCodec,
+  getPriceTermsCodec,
   getProfileCodec,
   type Claim,
   type ClaimArgs,
@@ -45,6 +46,8 @@ import {
   type ConfigArgs,
   type Position,
   type PositionArgs,
+  type PriceTerms,
+  type PriceTermsArgs,
   type Profile,
   type ProfileArgs,
 } from "../accounts";
@@ -53,26 +56,31 @@ import {
   getClaimAuthorPayoutInstructionAsync,
   getClaimPayoutInstructionAsync,
   getCreateClaimInstructionAsync,
+  getCreatePriceClaimInstructionAsync,
   getExpireUnbackedInstruction,
   getFadeInstructionAsync,
   getInitializeInstructionAsync,
   getLinkHandleInstructionAsync,
   getResolveInstruction,
+  getResolveWithPythInstructionAsync,
   getSetBackWindowInstructionAsync,
   parseBackClaimInstruction,
   parseClaimAuthorPayoutInstruction,
   parseClaimPayoutInstruction,
   parseCreateClaimInstruction,
+  parseCreatePriceClaimInstruction,
   parseExpireUnbackedInstruction,
   parseFadeInstruction,
   parseInitializeInstruction,
   parseLinkHandleInstruction,
   parseResolveInstruction,
+  parseResolveWithPythInstruction,
   parseSetBackWindowInstruction,
   type BackClaimAsyncInput,
   type ClaimAuthorPayoutAsyncInput,
   type ClaimPayoutAsyncInput,
   type CreateClaimAsyncInput,
+  type CreatePriceClaimAsyncInput,
   type ExpireUnbackedInput,
   type FadeAsyncInput,
   type InitializeAsyncInput,
@@ -81,19 +89,23 @@ import {
   type ParsedClaimAuthorPayoutInstruction,
   type ParsedClaimPayoutInstruction,
   type ParsedCreateClaimInstruction,
+  type ParsedCreatePriceClaimInstruction,
   type ParsedExpireUnbackedInstruction,
   type ParsedFadeInstruction,
   type ParsedInitializeInstruction,
   type ParsedLinkHandleInstruction,
   type ParsedResolveInstruction,
+  type ParsedResolveWithPythInstruction,
   type ParsedSetBackWindowInstruction,
   type ResolveInput,
+  type ResolveWithPythAsyncInput,
   type SetBackWindowAsyncInput,
 } from "../instructions";
 import {
   findConfigPda,
   findPositionPda,
   findProfilePda,
+  findTermsPda,
   findVaultPda,
 } from "../pdas";
 
@@ -104,6 +116,7 @@ export enum ClaimAccount {
   Claim,
   Config,
   Position,
+  PriceTerms,
   Profile,
 }
 
@@ -148,6 +161,17 @@ export function identifyClaimAccount(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([220, 229, 164, 70, 43, 183, 173, 63]),
+      ),
+      0,
+    )
+  ) {
+    return ClaimAccount.PriceTerms;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([184, 101, 165, 188, 95, 63, 127, 188]),
       ),
       0,
@@ -166,6 +190,7 @@ export enum ClaimEvent {
   ClaimCreated,
   ClaimFaded,
   ClaimResolved,
+  ClaimSettledByPyth,
   ClaimUnbacked,
   HandleLinked,
   PayoutClaimed,
@@ -223,6 +248,17 @@ export function identifyClaimEvent(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([23, 107, 148, 165, 229, 192, 225, 252]),
+      ),
+      0,
+    )
+  ) {
+    return ClaimEvent.ClaimSettledByPyth;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([86, 30, 133, 56, 119, 84, 67, 174]),
       ),
       0,
@@ -262,11 +298,13 @@ export enum ClaimInstruction {
   ClaimAuthorPayout,
   ClaimPayout,
   CreateClaim,
+  CreatePriceClaim,
   ExpireUnbacked,
   Fade,
   Initialize,
   LinkHandle,
   Resolve,
+  ResolveWithPyth,
   SetBackWindow,
 }
 
@@ -317,6 +355,17 @@ export function identifyClaimInstruction(
     )
   ) {
     return ClaimInstruction.CreateClaim;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([36, 248, 142, 181, 12, 224, 236, 143]),
+      ),
+      0,
+    )
+  ) {
+    return ClaimInstruction.CreatePriceClaim;
   }
   if (
     containsBytes(
@@ -377,6 +426,17 @@ export function identifyClaimInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([19, 196, 14, 12, 198, 43, 90, 118]),
+      ),
+      0,
+    )
+  ) {
+    return ClaimInstruction.ResolveWithPyth;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([113, 90, 107, 29, 246, 4, 89, 159]),
       ),
       0,
@@ -406,6 +466,9 @@ export type ParsedClaimInstruction<
       instructionType: ClaimInstruction.CreateClaim;
     } & ParsedCreateClaimInstruction<TProgram>)
   | ({
+      instructionType: ClaimInstruction.CreatePriceClaim;
+    } & ParsedCreatePriceClaimInstruction<TProgram>)
+  | ({
       instructionType: ClaimInstruction.ExpireUnbacked;
     } & ParsedExpireUnbackedInstruction<TProgram>)
   | ({
@@ -420,6 +483,9 @@ export type ParsedClaimInstruction<
   | ({
       instructionType: ClaimInstruction.Resolve;
     } & ParsedResolveInstruction<TProgram>)
+  | ({
+      instructionType: ClaimInstruction.ResolveWithPyth;
+    } & ParsedResolveWithPythInstruction<TProgram>)
   | ({
       instructionType: ClaimInstruction.SetBackWindow;
     } & ParsedSetBackWindowInstruction<TProgram>);
@@ -457,6 +523,13 @@ export function parseClaimInstruction<TProgram extends string>(
         ...parseCreateClaimInstruction(instruction),
       };
     }
+    case ClaimInstruction.CreatePriceClaim: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: ClaimInstruction.CreatePriceClaim,
+        ...parseCreatePriceClaimInstruction(instruction),
+      };
+    }
     case ClaimInstruction.ExpireUnbacked: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -492,6 +565,13 @@ export function parseClaimInstruction<TProgram extends string>(
         ...parseResolveInstruction(instruction),
       };
     }
+    case ClaimInstruction.ResolveWithPyth: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: ClaimInstruction.ResolveWithPyth,
+        ...parseResolveWithPythInstruction(instruction),
+      };
+    }
     case ClaimInstruction.SetBackWindow: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -523,6 +603,8 @@ export type ClaimPluginAccounts = {
     SelfFetchFunctions<ConfigArgs, Config>;
   position: ReturnType<typeof getPositionCodec> &
     SelfFetchFunctions<PositionArgs, Position>;
+  priceTerms: ReturnType<typeof getPriceTermsCodec> &
+    SelfFetchFunctions<PriceTermsArgs, PriceTerms>;
   profile: ReturnType<typeof getProfileCodec> &
     SelfFetchFunctions<ProfileArgs, Profile>;
 };
@@ -548,6 +630,11 @@ export type ClaimPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCreateClaimInstructionAsync> &
     SelfPlanAndSendFunctions;
+  createPriceClaim: (
+    input: CreatePriceClaimAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getCreatePriceClaimInstructionAsync> &
+    SelfPlanAndSendFunctions;
   expireUnbacked: (
     input: ExpireUnbackedInput,
     config?: { programAddress?: Address | HasAddress },
@@ -571,6 +658,11 @@ export type ClaimPluginInstructions = {
     input: ResolveInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getResolveInstruction> & SelfPlanAndSendFunctions;
+  resolveWithPyth: (
+    input: ResolveWithPythAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getResolveWithPythInstructionAsync> &
+    SelfPlanAndSendFunctions;
   setBackWindow: (
     input: SetBackWindowAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -583,6 +675,7 @@ export type ClaimPluginPdas = {
   vault: typeof findVaultPda;
   position: typeof findPositionPda;
   profile: typeof findProfilePda;
+  terms: typeof findTermsPda;
 };
 
 export type ClaimPluginRequirements = ClientWithRpc<
@@ -603,6 +696,7 @@ export function claimProgram(
           claim: addSelfFetchFunctions(client, getClaimCodec()),
           config: addSelfFetchFunctions(client, getConfigCodec()),
           position: addSelfFetchFunctions(client, getPositionCodec()),
+          priceTerms: addSelfFetchFunctions(client, getPriceTermsCodec()),
           profile: addSelfFetchFunctions(client, getProfileCodec()),
         },
         instructions: {
@@ -634,6 +728,14 @@ export function claimProgram(
             addSelfPlanAndSendFunctions(
               client,
               getCreateClaimInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          createPriceClaim: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getCreatePriceClaimInstructionAsync(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
@@ -678,6 +780,14 @@ export function claimProgram(
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          resolveWithPyth: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getResolveWithPythInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           setBackWindow: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -705,6 +815,11 @@ export function claimProgram(
             }),
           profile: (seeds, pdaConfig) =>
             findProfilePda(seeds, {
+              programAddress:
+                pdaConfig?.programAddress ?? config.programAddress,
+            }),
+          terms: (seeds, pdaConfig) =>
+            findTermsPda(seeds, {
               programAddress:
                 pdaConfig?.programAddress ?? config.programAddress,
             }),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useConnect, useConnectedWallet, useDisconnect, useWallets, WalletReadyGate } from "@solana/kit-plugin-wallet/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { client } from "@/app/providers";
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -56,9 +56,16 @@ function Inner() {
   );
 }
 
+const placeholder = <span className="rounded-full bg-stone-200 px-5 py-2 text-sm text-stone-500">Wallet…</span>;
+
 export function WalletButton() {
+  // Wallet state only exists in the browser: render the placeholder until mounted so server and client HTML match.
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return placeholder;
   return (
-    <WalletReadyGate client={client} fallback={<span className="rounded-full bg-stone-200 px-5 py-2 text-sm text-stone-500">Wallet…</span>}>
+    <WalletReadyGate client={client} fallback={placeholder}>
       <Inner />
     </WalletReadyGate>
   );

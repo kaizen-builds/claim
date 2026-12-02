@@ -9,7 +9,7 @@ pub struct CreateClaim<'info> {
     #[account(mut)]
     pub creator: Signer<'info>,
     #[account(mut, seeds = [CONFIG_SEED], bump = config.bump, has_one = mint)]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     #[account(
         init_if_needed,
         payer = creator,
@@ -17,7 +17,7 @@ pub struct CreateClaim<'info> {
         seeds = [PROFILE_SEED, handle.as_bytes()],
         bump
     )]
-    pub profile: Account<'info, Profile>,
+    pub profile: Box<Account<'info, Profile>>,
     #[account(
         init,
         payer = creator,
@@ -25,7 +25,7 @@ pub struct CreateClaim<'info> {
         seeds = [CLAIM_SEED, config.claim_count.to_le_bytes().as_ref()],
         bump
     )]
-    pub claim: Account<'info, Claim>,
+    pub claim: Box<Account<'info, Claim>>,
     #[account(
         init,
         payer = creator,
@@ -34,7 +34,7 @@ pub struct CreateClaim<'info> {
         token::mint = mint,
         token::authority = claim,
     )]
-    pub vault: Account<'info, TokenAccount>,
+    pub vault: Box<Account<'info, TokenAccount>>,
     pub mint: Account<'info, Mint>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
@@ -51,6 +51,43 @@ pub fn handle_create_claim(
     stake: u64,
     resolves_at: i64,
 ) -> Result<()> {
+    let a = ctx.accounts;
+    init_claim(
+        &mut a.config,
+        &mut a.profile,
+        &mut a.claim,
+        a.creator.key(),
+        ClaimBumps { profile: ctx.bumps.profile, claim: ctx.bumps.claim, vault: ctx.bumps.vault },
+        ClaimArgs { handle, text, source, post_url, resolver, stake, resolves_at },
+    )
+}
+
+pub struct ClaimBumps {
+    pub profile: u8,
+    pub claim: u8,
+    pub vault: u8,
+}
+
+pub struct ClaimArgs {
+    pub handle: String,
+    pub text: String,
+    pub source: String,
+    pub post_url: String,
+    pub resolver: Pubkey,
+    pub stake: u64,
+    pub resolves_at: i64,
+}
+
+/// Shared by create_claim and create_price_claim.
+pub fn init_claim(
+    config: &mut Account<Config>,
+    profile: &mut Account<Profile>,
+    claim: &mut Account<Claim>,
+    creator: Pubkey,
+    bumps: ClaimBumps,
+    args: ClaimArgs,
+) -> Result<()> {
+    let ClaimArgs { handle, text, source, post_url, resolver, stake, resolves_at } = args;
     validate_handle(&handle)?;
     // Byte limits match the account's max_len (Anchor sizes Strings in bytes).
     require!(!text.trim().is_empty() && text.len() <= MAX_TEXT_LEN, ClaimError::InvalidText);
@@ -59,20 +96,17 @@ pub fn handle_create_claim(
     require!(stake > 0, ClaimError::InvalidStake);
 
     let now = Clock::get()?.unix_timestamp;
-    let config = &mut ctx.accounts.config;
     let back_by = now.checked_add(config.back_window).ok_or(ClaimError::Overflow)?;
     require!(resolves_at > back_by, ClaimError::InvalidDeadline);
 
-    let profile = &mut ctx.accounts.profile;
     if profile.handle.is_empty() {
         profile.handle = handle.clone();
-        profile.bump = ctx.bumps.profile;
+        profile.bump = bumps.profile;
     }
     profile.claims = profile.claims.checked_add(1).ok_or(ClaimError::Overflow)?;
 
-    let claim = &mut ctx.accounts.claim;
     claim.id = config.claim_count;
-    claim.creator = ctx.accounts.creator.key();
+    claim.creator = creator;
     claim.handle = handle;
     claim.text = text;
     claim.source = source;
@@ -90,8 +124,8 @@ pub fn handle_create_claim(
     claim.resolved_at = 0;
     claim.evidence = String::new();
     claim.author_paid = false;
-    claim.bump = ctx.bumps.claim;
-    claim.vault_bump = ctx.bumps.vault;
+    claim.bump = bumps.claim;
+    claim.vault_bump = bumps.vault;
 
     config.claim_count = config.claim_count.checked_add(1).ok_or(ClaimError::Overflow)?;
 

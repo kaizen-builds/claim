@@ -10,6 +10,7 @@ export * from "./claimBacked";
 export * from "./claimCreated";
 export * from "./claimFaded";
 export * from "./claimResolved";
+export * from "./claimSettledByPyth";
 export * from "./claimUnbacked";
 export * from "./handleLinked";
 export * from "./payoutClaimed";

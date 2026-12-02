@@ -20,6 +20,18 @@ export type ClaimView = {
   resolvedAt: number;
   evidence: string;
   authorPaid: boolean;
+  /** Set for price claims: settled from Pyth, no human resolver. */
+  price: PriceView | null;
+};
+
+export type PriceView = {
+  feedId: string;
+  symbol: string;
+  pair: string;
+  above: boolean;
+  threshold: string; // exact decimal
+  settledPrice: string | null;
+  publishTime: number;
 };
 
 export type ProfileView = {

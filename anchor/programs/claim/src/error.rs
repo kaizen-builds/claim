@@ -48,4 +48,14 @@ pub enum ClaimError {
     HandleLocked,
     #[msg("Arithmetic overflow")]
     Overflow,
+    #[msg("Not a Pyth PriceUpdateV2 account")]
+    NotPythAccount,
+    #[msg("Pyth update must be fully verified")]
+    PartialVerification,
+    #[msg("Pyth update is for a different price feed")]
+    WrongFeed,
+    #[msg("Pyth price was not published inside the settlement window")]
+    PriceOutsideWindow,
+    #[msg("Price threshold must be positive with a sane exponent")]
+    InvalidThreshold,
 }

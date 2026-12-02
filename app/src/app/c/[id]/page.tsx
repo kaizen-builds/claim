@@ -38,7 +38,11 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
       <dl className="mt-10 grid grid-cols-2 gap-6 rounded-3xl border border-stone-200 bg-white p-6 text-sm">
         <div>
           <dt className="text-stone-500">Settled by</dt>
-          <dd className="mt-1 text-stone-900">{claim.source}</dd>
+          <dd className="mt-1 text-stone-900">
+            {claim.price ? (
+              <>Pyth {claim.price.pair}, automatically. Must be {claim.price.above ? "above" : "below"} <span className="font-mono">${claim.price.threshold}</span> at the deadline.</>
+            ) : claim.source}
+          </dd>
         </div>
         <div>
           <dt className="text-stone-500">Clock</dt>
@@ -54,7 +58,16 @@ async function ClaimBody({ params }: { params: Promise<{ id: string }> }) {
             {fmtUsdc(claim.fadeTotal)} dUSDC · {claim.faders} {claim.faders === 1 ? "person" : "people"}
           </dd>
         </div>
-        {claim.evidence && (
+        {claim.price?.settledPrice && (
+          <div className="col-span-2">
+            <dt className="text-stone-500">Pyth price at the deadline</dt>
+            <dd className="mt-1 text-stone-900">
+              <span className="font-mono">${claim.price.settledPrice}</span>, published {new Date(claim.price.publishTime * 1000).toUTCString().replace("GMT", "UTC")}.{" "}
+              <a className="underline" href={explorerAddress(claim.evidence.replace(/^pyth:/, ""))} target="_blank">Price account</a>
+            </dd>
+          </div>
+        )}
+        {claim.evidence && !claim.price && (
           <div className="col-span-2">
             <dt className="text-stone-500">Evidence</dt>
             <dd className="mt-1 break-all text-stone-900">

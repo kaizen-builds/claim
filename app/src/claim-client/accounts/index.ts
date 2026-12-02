@@ -9,4 +9,5 @@
 export * from "./claim";
 export * from "./config";
 export * from "./position";
+export * from "./priceTerms";
 export * from "./profile";
