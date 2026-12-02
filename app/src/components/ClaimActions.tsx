@@ -83,14 +83,14 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
 
   const needFunds = (need: number) =>
     dusdc !== null && dusdc < need ? (
-      <button onClick={faucet} disabled={busy !== null} className="mt-3 w-full rounded-full border border-stone-300 bg-white py-3 text-sm font-medium text-stone-800">
+      <button onClick={faucet} disabled={busy !== null} className="mt-3 w-full rounded-full border border-white/10 bg-white/[0.03] py-3 text-sm font-medium text-stone-100">
         {busy === "faucet" ? "Minting test dUSDC…" : `You have ${fmtUsdc(dusdc)} dUSDC. Get 100 test dUSDC`}
       </button>
     ) : null;
 
   let body: React.ReactNode = null;
   if (!me) {
-    body = <p className="rounded-3xl bg-white p-6 text-center text-stone-600">Connect a wallet to back, fade or settle this claim.</p>;
+    body = <p className="rounded-3xl glass p-6 text-center text-stone-400">Connect a wallet to back, fade or settle this claim.</p>;
   } else if (phase === "waiting") {
     body = isAuthor ? (
       <>
@@ -101,25 +101,25 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
               await getBackClaimInstructionAsync({ author: signer!, profile: await profile(), claim: claimAddr, authorToken: await myAta(), mint }),
             ]))
           }
-          className={`${btn} bg-emerald-700`}
+          className={`${btn} bg-emerald-400 !text-[#07080a] font-semibold`}
         >
           {busy === "back" ? "Confirm in your wallet…" : `Back it: lock ${fmtUsdc(claim.stake)} dUSDC`}
         </button>
         {needFunds(claim.stake)}
       </>
     ) : (
-      <div className="rounded-3xl border border-stone-200 bg-white p-6">
-        <p className="text-stone-700">
+      <div className="glass rounded-3xl p-6">
+        <p className="text-stone-300">
           Only @{claim.handle} can back this.{" "}
           {profileWallet ? "Their wallet is already linked." : "Are you them? Link this wallet first."}
         </p>
         {!profileWallet && (
           <>
-            <button onClick={link} disabled={linking} className="mt-4 w-full rounded-full bg-stone-900 py-3 text-sm font-medium text-white disabled:opacity-40">
+            <button onClick={link} disabled={linking} className="mt-4 w-full rounded-full bg-[#c8ff3d] !text-[#07080a] font-semibold shadow-[0_8px_30px_-8px_rgba(200,255,61,0.55)] py-3 text-sm font-medium text-white disabled:opacity-40">
               {linking ? "Sign the message in your wallet…" : `I'm @${claim.handle}: link this wallet`}
             </button>
-            <p className="mt-2 text-xs text-amber-800">Demo step: there&apos;s no X sign-in yet, so on devnet any unlinked handle can be claimed.</p>
-            {linkErr && <p className="mt-2 text-sm text-rose-700">{linkErr}</p>}
+            <p className="mt-2 text-xs text-amber-300">Demo step: there&apos;s no X sign-in yet, so on devnet any unlinked handle can be claimed.</p>
+            {linkErr && <p className="mt-2 text-sm text-rose-400">{linkErr}</p>}
           </>
         )}
       </div>
@@ -129,16 +129,16 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
       <button
         disabled={busy !== null}
         onClick={async () => done(await run("expire", async () => [getExpireUnbackedInstruction({ profile: await profile(), claim: claimAddr })]))}
-        className={`${btn} bg-rose-600`}
+        className={`${btn} bg-rose-500/10 ring-1 ring-rose-500/200`}
       >
         {busy === "expire" ? "Confirm in your wallet…" : `Stamp it: @${claim.handle} wouldn't back it`}
       </button>
     );
   } else if (phase === "backed") {
     body = isBacker ? (
-      <p className="rounded-3xl bg-emerald-50 p-6 text-emerald-900">You backed this. {fmtUsdc(remaining)} dUSDC of your stake is still open to faders.</p>
+      <p className="rounded-3xl bg-emerald-400/10 ring-1 ring-emerald-400/20 p-6 text-emerald-200">You backed this. {fmtUsdc(remaining)} dUSDC of your stake is still open to faders.</p>
     ) : remaining <= 0 ? (
-      <p className="rounded-3xl bg-white p-6 text-stone-600">The author&apos;s stake is fully matched. No room left to fade.</p>
+      <p className="rounded-3xl bg-white/[0.03] p-6 text-stone-400">The author&apos;s stake is fully matched. No room left to fade.</p>
     ) : (
       <>
         <div className="flex gap-3">
@@ -148,7 +148,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
             max={remaining / 1e6}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-32 rounded-full border border-stone-300 bg-white px-5 font-mono outline-none focus:border-stone-900"
+            className="w-32 rounded-full border border-white/10 bg-white/[0.03] px-5 font-mono outline-none focus:border-[#c8ff3d]/60"
           />
           <button
             disabled={busy !== null || !(Number(amount) > 0) || Number(amount) * 1e6 > remaining || (dusdc ?? 0) < Number(amount) * 1e6}
@@ -164,20 +164,20 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
                 }),
               ]))
             }
-            className={`${btn} flex-1 bg-stone-900`}
+            className={`${btn} flex-1 bg-[#c8ff3d] !text-[#07080a] font-semibold shadow-[0_8px_30px_-8px_rgba(200,255,61,0.55)]`}
           >
             {busy === "fade" ? "Confirm in your wallet…" : `Fade @${claim.handle}`}
           </button>
         </div>
         <p className="mt-2 text-sm text-stone-500">Even money: if they&apos;re wrong you get 2× back. Up to {fmtUsdc(remaining)} dUSDC is open.</p>
-        {position && <p className="mt-1 text-sm text-stone-700">You&apos;ve faded {fmtUsdc(position.amount)} dUSDC so far.</p>}
+        {position && <p className="mt-1 text-sm text-stone-300">You&apos;ve faded {fmtUsdc(position.amount)} dUSDC so far.</p>}
         {needFunds(Number(amount) * 1e6)}
       </>
     );
   } else if (phase === "settling" && claim.price) {
     body = <SettleWithPyth id={claim.id} pair={claim.price.pair} onDone={() => router.refresh()} />;
   } else if (phase === "settling") {
-    body = <p className="rounded-3xl bg-sky-50 p-6 text-sky-900">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
+    body = <p className="rounded-3xl bg-sky-400/10 ring-1 ring-sky-400/20 p-6 text-sky-200">The deadline has passed. Waiting for the named resolver to settle it using: {claim.source}.</p>;
   } else if (phase === "right" || phase === "wrong") {
     const authorGets = phase === "right" ? claim.stake + claim.fadeTotal : claim.stake - claim.fadeTotal;
     body = (
@@ -190,7 +190,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
                 await getClaimAuthorPayoutInstructionAsync({ author: signer!, profile: await profile(), claim: claimAddr, authorToken: await myAta(), mint }),
               ]))
             }
-            className={`${btn} bg-emerald-700`}
+            className={`${btn} bg-emerald-400 !text-[#07080a] font-semibold`}
           >
             {busy === "author" ? "Confirm in your wallet…" : `Collect ${fmtUsdc(authorGets)} dUSDC`}
           </button>
@@ -203,13 +203,13 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
                 await getClaimPayoutInstructionAsync({ fader: signer!, claim: claimAddr, faderToken: await myAta(), mint }),
               ]))
             }
-            className={`${btn} bg-stone-900`}
+            className={`${btn} bg-[#c8ff3d] !text-[#07080a] font-semibold shadow-[0_8px_30px_-8px_rgba(200,255,61,0.55)]`}
           >
             {busy === "payout" ? "Confirm in your wallet…" : phase === "wrong" ? `Collect ${fmtUsdc(position.amount * 2)} dUSDC` : "Close your position (author was right)"}
           </button>
         )}
         {!(isBacker && !claim.authorPaid) && !(position && !position.claimed) && (
-          <p className="rounded-3xl bg-white p-6 text-center text-stone-600">Settled. Nothing left for this wallet to collect.</p>
+          <p className="rounded-3xl glass p-6 text-center text-stone-400">Settled. Nothing left for this wallet to collect.</p>
         )}
       </div>
     );
@@ -218,7 +218,7 @@ export function ClaimActions({ claim, phase, profileWallet }: { claim: ClaimView
   return (
     <section className="mt-8">
       {body}
-      {error && <p className="mt-3 text-sm text-rose-700">{error}</p>}
+      {error && <p className="mt-3 text-sm text-rose-400">{error}</p>}
       {lastSig && (
         <a href={explorerTx(lastSig)} target="_blank" className="mt-3 block text-center text-sm text-stone-500 underline">
           View the last transaction
@@ -232,7 +232,7 @@ function SettleWithPyth({ id, pair, onDone }: { id: number; pair: string; onDone
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const [msg, setMsg] = useState("");
   return (
-    <div className="space-y-3 rounded-3xl bg-sky-50 p-6 text-sky-900">
+    <div className="space-y-3 rounded-3xl bg-sky-400/10 ring-1 ring-sky-400/20 p-6 text-sky-200">
       <p>The deadline has passed. The program reads the Pyth {pair} price and settles it. Anyone can trigger it.</p>
       <button
         disabled={state === "busy"}
@@ -243,7 +243,7 @@ function SettleWithPyth({ id, pair, onDone }: { id: number; pair: string; onDone
           if (r.ok) onDone();
           else { setState("error"); setMsg(j.error ?? "Couldn't settle yet."); }
         }}
-        className={`${btn} bg-sky-800`}
+        className={`${btn} bg-sky-400 !text-[#07080a] font-semibold`}
       >
         {state === "busy" ? "Reading Pyth…" : "Settle from Pyth"}
       </button>

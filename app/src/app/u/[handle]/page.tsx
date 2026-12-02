@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ClaimCard, DemoTag } from "@/components/ClaimCard";
+import { Avatar, ClaimCard, DemoTag } from "@/components/ClaimCard";
+import { NumberTicker } from "@/components/NumberTicker";
 import { Header } from "@/components/Header";
 import { chainNow, getProfile, listClaims } from "@/lib/server/chain";
 
@@ -18,19 +19,28 @@ async function ProfileBody({ params }: { params: Promise<{ handle: string }> }) 
   ];
   return (
     <>
-      <h1 className="mt-8 flex items-center gap-3 text-4xl font-semibold tracking-tight">
-        @{handle} <DemoTag handle={handle} />
-      </h1>
-      <p className="mt-2 text-stone-500">{profile?.wallet ? "Wallet linked" : "No wallet linked yet"}</p>
-      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="mt-8 flex items-center gap-4">
+        <Avatar handle={handle} size={64} />
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 truncate text-3xl font-semibold tracking-tight sm:text-4xl">
+            @{handle} <DemoTag handle={handle} />
+          </h1>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-stone-500">
+            <span className={`h-1.5 w-1.5 rounded-full ${profile?.wallet ? "bg-[#c8ff3d]" : "bg-stone-600"}`} />
+            {profile?.wallet ? "Wallet linked" : "No wallet linked yet"}
+          </p>
+        </div>
+      </div>
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-3xl border border-stone-200 bg-white p-5">
-            <div className={`font-mono text-3xl ${s.warn && s.value > 0 ? "text-rose-600" : "text-stone-900"}`}>{s.value}</div>
+          <div key={s.label} className="glass rounded-3xl p-5">
+            <NumberTicker value={s.value} className={`text-3xl font-semibold ${s.warn && s.value > 0 ? "text-rose-400" : "text-white"}`} />
             <div className="mt-1 text-sm text-stone-500">{s.label}</div>
           </div>
         ))}
       </div>
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
+      <h2 className="mt-12 text-lg font-semibold tracking-tight">Claims about @{handle}</h2>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         {claims.map((c) => (
           <ClaimCard key={c.id} claim={c} now={now} />
         ))}
@@ -44,8 +54,8 @@ export default function ProfilePage({ params }: PageProps<"/u/[handle]">) {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
-        <Link href="/" className="text-sm text-stone-500 hover:text-stone-900">← All claims</Link>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
+        <Link href="/" className="text-sm text-stone-500 hover:text-white">← All claims</Link>
         <Suspense fallback={<p className="mt-10 text-stone-400">Reading the chain…</p>}>
           <ProfileBody params={params} />
         </Suspense>

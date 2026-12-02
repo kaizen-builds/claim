@@ -115,6 +115,15 @@ fade, and the unmatched part of the stake goes back to the author.
 - **Drafting:** the AI only writes wording. For price claims the asset must map to a known Pyth feed and the threshold
   must parse to an exact number, in plain code; those terms are what goes on-chain.
 
+## Look
+
+Dark, fast and mobile-first. Geist type, one lime accent (`#C8FF3D`), glass cards.
+
+- **Mark:** a speech bubble with a check in it. Someone said it, and the chain settled it. Files are in `brand/logo/` (SVG and PNG, plus a sheet with the variants we tried).
+- **Motion:** a spotlight and grid on the hero, gradient and shiny text, a marquee of live takes, number tickers on the stats, a bento "How it works", and a moving border beam on live claims. All of it is CSS-first and turns off under `prefers-reduced-motion`.
+- **Credits:** these patterns are adapted from free, MIT-licensed components by Magic UI, Aceternity UI and React Bits. They're rewritten as small local components in `app/src/components/fx.tsx` and `NumberTicker.tsx`.
+- **Screenshots:** `shots/` has desktop and mobile shots of the home, claim, create and profile pages, plus the share card.
+
 ## Blinks (Solana Actions)
 
 Every claim page has an Action API, so a `/c/<id>` link unfurls as a Blink in any Actions-aware client.

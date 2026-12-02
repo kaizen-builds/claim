@@ -16,8 +16,8 @@ const POST_URL = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9
 const pad = (n: number) => String(n).padStart(2, "0");
 const toLocalInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-const field = "mt-2 w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-stone-900";
-const label = "text-sm font-medium text-stone-700";
+const field = "field";
+const label = "text-sm font-medium text-stone-300";
 
 type Quote = { url: string; handle: string | null; text: string; name: string | null };
 
@@ -158,7 +158,7 @@ export function NewClaimForm() {
           <button
             onClick={makeDraft}
             disabled={drafting || input.trim().length < 8 || (needText && pasted.trim().length < 8)}
-            className="rounded-full bg-stone-900 px-6 py-3 text-sm font-medium text-white disabled:opacity-40"
+            className="rounded-full bg-[#c8ff3d] !text-[#07080a] font-semibold shadow-[0_8px_30px_-8px_rgba(200,255,61,0.55)] px-6 py-3 text-sm font-medium text-white disabled:opacity-40"
           >
             {drafting ? "Reading the post…" : draft ? "Draft again" : "Draft the claim"}
           </button>
@@ -171,8 +171,8 @@ export function NewClaimForm() {
       </section>
 
       {quote?.text && (
-        <figure className="rounded-2xl border border-stone-200 bg-stone-50 px-5 py-4">
-          <blockquote className="font-serif text-lg leading-snug text-stone-800">&ldquo;{quote.text}&rdquo;</blockquote>
+        <figure className="glass rounded-2xl px-5 py-4">
+          <blockquote className="text-lg leading-snug text-stone-100">&ldquo;{quote.text}&rdquo;</blockquote>
           {quote.handle && <figcaption className="mt-2 text-sm text-stone-500">@{quote.handle}</figcaption>}
         </figure>
       )}
@@ -186,7 +186,7 @@ export function NewClaimForm() {
             </p>
           )}
           {draft && !draft.checkable && (
-            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p className="rounded-2xl bg-amber-400/10 ring-1 ring-amber-400/20 px-4 py-3 text-sm text-amber-200">
               This post doesn&apos;t read like a prediction with a deadline. Rewrite the claim so it can be checked, or try another post.
             </p>
           )}
@@ -199,15 +199,15 @@ export function NewClaimForm() {
           </label>
           <label className="block">
             <span className={label}>The claim</span>
-            <textarea className={`${field} font-serif text-xl`} rows={2} value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea className={`${field} text-xl`} rows={2} value={text} onChange={(e) => setText(e.target.value)} />
             <span className="mt-1 block text-right text-xs text-stone-400">{textBytes}/280</span>
           </label>
 
           <div>
             <span className={label}>How it settles</span>
-            <div className="mt-2 inline-flex rounded-full border border-stone-300 p-1 text-sm">
+            <div className="mt-2 inline-flex rounded-full border border-white/10 p-1 text-sm">
               {(["price", "other"] as const).map((k) => (
-                <button key={k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 ${kind === k ? "bg-stone-900 text-white" : "text-stone-600"}`}>
+                <button key={k} onClick={() => setKind(k)} className={`rounded-full px-4 py-1.5 ${kind === k ? "bg-[#c8ff3d] text-[#07080a] font-semibold" : "text-stone-400"}`}>
                   {k === "price" ? "Pyth price" : "Named source"}
                 </button>
               ))}
@@ -265,17 +265,17 @@ export function NewClaimForm() {
             </ul>
           )}
 
-          {problems.length > 0 && <p className="text-sm text-amber-800">{problems[0]}</p>}
+          {problems.length > 0 && <p className="text-sm text-amber-300">{problems[0]}</p>}
           <button
             disabled={!signer || problems.length > 0 || busy !== null}
             onClick={submit}
-            className="w-full rounded-full bg-stone-900 py-4 text-base font-medium text-white disabled:opacity-40"
+            className="w-full rounded-full bg-[#c8ff3d] !text-[#07080a] font-semibold shadow-[0_8px_30px_-8px_rgba(200,255,61,0.55)] py-4 text-base font-medium text-white disabled:opacity-40"
           >
             {!signer ? "Connect a wallet to put it on the record" : busy ? "Confirm in your wallet…" : `Put @${h || "them"} on the clock`}
           </button>
         </section>
       )}
-      {error && <p className="text-sm text-rose-700">{error}</p>}
+      {error && <p className="text-sm text-rose-400">{error}</p>}
     </div>
   );
 }

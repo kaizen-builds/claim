@@ -5,14 +5,21 @@ import { CLUSTER, fmtUsdc, isDemoHandle } from "@/lib/solana";
 import { phaseOf, type Phase } from "@/lib/view";
 
 const stamp: Record<Phase, { text: string; color: string } | null> = {
-  waiting: { text: "24H TO BACK IT", color: "#b45309" },
-  lapsed: { text: "WOULDN'T BACK IT", color: "#e11d48" },
-  unbacked: { text: "WOULDN'T BACK IT", color: "#e11d48" },
-  backed: { text: "BACKED", color: "#047857" },
-  settling: { text: "AWAITING RESULT", color: "#0369a1" },
-  right: { text: "BACKED AND RIGHT", color: "#047857" },
-  wrong: { text: "BACKED AND WRONG", color: "#44403c" },
+  waiting: { text: "24H TO BACK IT", color: "#fbbf24" },
+  lapsed: { text: "WOULDN'T BACK IT", color: "#fb7185" },
+  unbacked: { text: "WOULDN'T BACK IT", color: "#fb7185" },
+  backed: { text: "BACKED", color: "#c8ff3d" },
+  settling: { text: "AWAITING RESULT", color: "#7dd3fc" },
+  right: { text: "BACKED AND RIGHT", color: "#6ee7b7" },
+  wrong: { text: "BACKED AND WRONG", color: "#d6d3d1" },
 };
+
+const MARK = (size: number) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+    <path d="M14 6h36a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H28l-12 10v-10h-2A10 10 0 0 1 4 40V16A10 10 0 0 1 14 6Z" fill="#C8FF3D" />
+    <path d="m19 28 8 8 17-17" stroke="#07080A" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">) {
   const { id } = await ctx.params;
@@ -24,23 +31,24 @@ export async function GET(req: Request, ctx: RouteContext<"/api/og/claim/[id]">)
   const [w, h] = wide ? [1200, 630] : [1080, 1080];
   const textSize = claim.text.length > 140 ? (wide ? 40 : 52) : wide ? 54 : 68;
 
+  const dim = phase === "unbacked" || phase === "lapsed";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#f6f3ec", padding: wide ? 64 : 80, fontFamily: "sans-serif" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#78716c" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#07080a", backgroundImage: "radial-gradient(circle at 18% 0%, rgba(200,255,61,0.18), transparent 45%), radial-gradient(circle at 100% 100%, rgba(124,58,237,0.22), transparent 50%)", padding: wide ? 64 : 80, fontFamily: "sans-serif", color: "#f5f5f4" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "#a8a29e" }}>
           <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
             <span>@{claim.handle} said</span>
-            {isDemoHandle(claim.handle) && <span style={{ fontSize: 22, color: "#92400e", background: "#fef3c7", padding: "4px 12px", borderRadius: 8 }}>DEMO</span>}
+            {isDemoHandle(claim.handle) && <span style={{ fontSize: 20, color: "#fcd34d", border: "2px solid rgba(251,191,36,0.4)", padding: "4px 12px", borderRadius: 8, letterSpacing: 3 }}>DEMO</span>}
           </div>
-          <span style={{ color: "#141414", fontWeight: 700 }}>Claim<span style={{ color: "#059669" }}>.</span></span>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#fafaf9", fontWeight: 700, fontSize: 36 }}>{MARK(44)}claim</div>
         </div>
-        <div style={{ display: "flex", fontSize: textSize, lineHeight: 1.2, color: phase === "unbacked" || phase === "lapsed" ? "#a8a29e" : "#141414" }}>“{claim.text}”</div>
+        <div style={{ display: "flex", fontSize: textSize, fontWeight: 700, letterSpacing: -2, lineHeight: 1.12, color: dim ? "#78716c" : "#fafaf9", textDecoration: dim ? "line-through" : "none" }}>“{claim.text}”</div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 28, color: "#57534e", gap: 6 }}>
-            <span style={{ color: "#141414", fontSize: 40 }}>{fmtUsdc(claim.stake)} dUSDC</span>
-            <span>{claim.fadeTotal > 0 ? `${fmtUsdc(claim.fadeTotal)} faded by ${claim.faders}` : "stake"} · {CLUSTER}</span>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 26, color: "#a8a29e", gap: 6 }}>
+            <span style={{ color: "#fafaf9", fontSize: 44, fontWeight: 700 }}>{fmtUsdc(claim.stake)} dUSDC</span>
+            <span>{claim.fadeTotal > 0 ? `${fmtUsdc(claim.fadeTotal)} faded by ${claim.faders}` : "stake"} · {claim.price ? `Pyth ${claim.price.pair} · ` : ""}{CLUSTER}</span>
           </div>
-          <div style={{ display: "flex", border: `5px solid ${s.color}`, color: s.color, fontSize: 34, letterSpacing: 4, padding: "10px 22px", borderRadius: 12, transform: "rotate(-6deg)" }}>{s.text}</div>
+          <div style={{ display: "flex", border: `4px solid ${s.color}`, color: s.color, fontSize: 30, fontWeight: 700, letterSpacing: 4, padding: "10px 22px", borderRadius: 14, transform: "rotate(-5deg)", boxShadow: `0 0 40px ${s.color}55` }}>{s.text}</div>
         </div>
       </div>
     ),
