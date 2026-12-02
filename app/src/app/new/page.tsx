@@ -15,10 +15,7 @@ export default function NewClaimPage() {
             Quote a <span className="font-serif italic text-primary">take</span>
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-muted">
-            Paste a confident post. Claim turns it into a checkable claim with a deadline and a source. The author gets 24 hours to back it, or their profile says &ldquo;wouldn&apos;t back it.&rdquo;
-          </p>
-          <p className="mt-3 text-[15px] text-muted">
-            On X? Reply to any post and tag <a className="font-bold text-primary underline underline-offset-4" href={BOT_URL}>@{BOT_HANDLE}</a> and it does this for you.
+            Paste a post, or tag <a className="font-bold text-primary underline underline-offset-4" href={BOT_URL}>@{BOT_HANDLE}</a> under one on X. The author gets 24 hours to back it, or their profile says they wouldn&apos;t.
           </p>
           <div className="glass relative mt-10 rounded-[2rem] p-5 sm:p-8">
             <NewClaimForm />

@@ -1,5 +1,5 @@
 // Pure helpers for getting from "a post somewhere" to a prefilled claim without copy-paste:
-// the Web Share Target (/share), and the /x/<x.com path> mirror. No server-only imports, so tests and client code can use it.
+// the /x/<x.com path> mirror and prefilled /new links. No server-only imports, so tests and client code can use it.
 
 const HOSTS = "(?:www\\.|mobile\\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx|fixvx)\\.com";
 const POST = new RegExp(`https?:/+${HOSTS}/([A-Za-z0-9_]{1,15})(?:/web)?/status(?:es)?/(\\d{5,25})`, "i");

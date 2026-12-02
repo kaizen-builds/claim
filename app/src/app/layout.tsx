@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google";
-import { PwaRegister } from "@/components/PwaRegister";
 import { SmoothScroll } from "@/components/motion";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -23,7 +22,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-hidden font-sans">
         <SmoothScroll />
-        <PwaRegister />
         <Providers>{children}</Providers>
       </body>
     </html>

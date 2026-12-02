@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { fetchConfig, findConfigPda, getCreateClaimInstructionAsync, getCreatePriceClaimInstructionAsync } from "@/claim-client";
 import { client } from "@/app/providers";
 import { Templates, type TemplateDraft } from "@/components/Templates";
-import { AUTO_LABEL, checkUrl, fmtNum, type AutoSpec } from "@/lib/sources";
 import { metricSource, type MetricKind } from "@/lib/xmetric";
 import { ConnectWalletButton } from "@/components/WalletButton";
 import { FEEDS, feedBySymbol, priceSource, toFixedPoint } from "@/lib/feeds";
@@ -38,7 +37,6 @@ export function NewClaimForm() {
   const [evidence, setEvidence] = useState<string | null>(null);
   const [metricKind, setMetricKind] = useState<MetricKind>("posts");
   const [tplApplied, setTplApplied] = useState(false);
-  const [auto, setAuto] = useState<{ source: string; spec: AutoSpec; now: number } | null>(null);
 
   const [handle, setHandle] = useState("");
   const [text, setText] = useState("");
@@ -65,7 +63,7 @@ export function NewClaimForm() {
 
   const isUrl = POST_URL.test(input.trim());
 
-  // A post that arrived from the share sheet (/share), the /x/ mirror or a link: ?u=<post url> or ?t=<text>.
+  // A post that arrived from the /x/ mirror or a link: ?u=<post url> or ?t=<text>.
   // Read it once, fill the box and draft straight away so the only thing left is one tap.
   const [arrived, setArrived] = useState(false);
   const prefilled = useRef(false);
@@ -111,7 +109,6 @@ export function NewClaimForm() {
       }
       const d = j.draft as Draft;
       setEvidence(null);
-      setAuto(null);
       setTplApplied(false);
       setDraft(d);
       setNeedText(false);
@@ -143,7 +140,7 @@ export function NewClaimForm() {
   const resolvesAt = Math.floor(new Date(deadline).getTime() / 1000);
   const stakeNum = Number(stake);
   const textBytes = new TextEncoder().encode(text).length;
-  const sourceText = kind === "price" ? priceSource(feed) : auto ? auto.source : evidence !== null ? (/^https?:\/\/\S+$/.test(evidence.trim()) ? metricSource(metricKind, evidence) : "") : source.trim();
+  const sourceText = kind === "price" ? priceSource(feed) : evidence !== null ? (/^https?:\/\/\S+$/.test(evidence.trim()) ? metricSource(metricKind, evidence) : "") : source.trim();
   const problems = [
     !HANDLE.test(h) && "Add the author's X handle.",
     (text.trim().length === 0 || textBytes > 280) && "The claim needs 1–280 characters.",
@@ -188,9 +185,8 @@ export function NewClaimForm() {
     setDeadline(toLocalInput(m.deadline));
     setStake("25");
     setEvidence(m.manual?.evidenceUrl ?? null);
-    setAuto(m.auto ?? null);
     if (m.manual) setMetricKind(m.manual.kind);
-    setQuote(m.manual ? { url: m.manual.evidenceUrl, handle: null, text: "", name: null } : m.auto ? { url: checkUrl(m.auto.spec), handle: null, text: "", name: null } : null);
+    setQuote(m.manual ? { url: m.manual.evidenceUrl, handle: null, text: "", name: null } : null);
     if (m.price) {
       setKind("price");
       setSymbol(m.price.symbol);
@@ -324,17 +320,7 @@ export function NewClaimForm() {
               </p>
             </div>
           ) : (
-            auto ? (
-              <div className="space-y-1.5">
-                <p className="text-[15px] leading-relaxed text-foreground">
-                  {AUTO_LABEL[auto.spec.type]} is read right after the deadline.{" "}
-                  <span className="text-muted">Now: <span className="font-mono">{fmtNum(auto.now, auto.spec.type === "mcap" || auto.spec.type === "tvl")}</span></span>
-                </p>
-                <p className="text-sm text-muted">
-                  Unlike a Pyth price, the program can&apos;t check this itself. The resolver{RESOLVER ? ` (${RESOLVER.slice(0, 4)}…${RESOLVER.slice(-4)})` : ""} reads the public source, signs the result and records the link. <a className="underline" href={checkUrl(auto.spec)} target="_blank" rel="noreferrer">Check it yourself</a>.
-                </p>
-              </div>
-            ) : evidence !== null ? (
+            evidence !== null ? (
               <label className="block">
                 <span className={label}>Evidence link</span>
                 <input className={`${field} font-mono text-sm`} placeholder="https://…" value={evidence} onChange={(e) => setEvidence(e.target.value)} />

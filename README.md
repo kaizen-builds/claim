@@ -154,35 +154,20 @@ browser. Connected state shows the address, a devnet badge, copy and disconnect.
 
 **Getting a post in, free, no X API:**
 
-- **Share to Claim (Android).** Claim is an installable PWA with a Web Share Target. Install it from Chrome, then in the
-  X app tap Share and pick Claim. `/share` finds the post link in whatever the app sends (including `t.co`), and `/new`
-  reads the post, drafts the claim and leaves one tap.
+- **Tag [@claimonsol](https://x.com/claimonsol)** under a post (see the bot below).
 - **Swap the domain.** `claimonsol.vercel.app/<handle>/status/<id>` and `claimonsol.vercel.app/x/<any x.com path>` redirect
   to a prefilled claim (profiles go to `/u/<handle>`).
-- **Tag [@claimonsol](https://x.com/claimonsol)** under a post (see the bot below).
-- **iPhone:** Safari has no Web Share Target. Use the domain swap, tag the bot, or copy the link and tap **Paste link**
-  on `/new`. Add to Home Screen still gives a full-screen app.
+- Or paste the link on `/new`. If the public embed can't be read, the form asks for the post text.
 
-Reading the post uses X's public embed endpoints, which can change; if one fails the form asks for the pasted text.
 Link parsing is covered by `npm run test:links`.
 
-## Templates and free auto-settle sources
+## Templates and settlement
 
-On `/new`, claims can start from a Price template (Pyth, on-chain) or a Custom template (the resolver settles from a
-proof link). Further templates — market cap, TVL, on-chain balances, GitHub stars, X post counts and views — stay in
-the code and appear when `NEXT_PUBLIC_ALL_TEMPLATES=1`.
+On `/new`, claims start from a pasted post, a Price template or a Custom template.
 
 - **Price** settles on-chain from Pyth: the program checks the price itself.
-- **Market cap** (CoinGecko), **TVL** (DefiLlama), **GitHub stars**, **token supply and balances** (Solana RPC, devnet or
-  mainnet) are written into the claim's source as `@auto/<type>/<param>/<above|below>/<threshold>`. The keeper
-  (`/api/cron/settle`, or `POST /api/settle/<id>`) reads the public source right after the deadline (inside a one-hour
-  window) and the resolver key signs the result with the link and value as evidence. This is not trustless like Pyth,
-  and the receipt says so.
-- **X post counts, views and news** have no free source, so the resolver settles them by hand from an evidence link
-  shown on the receipt. They are labelled auto-settle only when an X key is configured (that automation is not built).
-
-`GET /api/source?type=&param=&net=` reads a source now, which the form uses to catch typos. Optional env: `GITHUB_TOKEN`
-and `COINGECKO_API_KEY` (free keys) lift rate limits; `SOLANA_MAINNET_RPC_URL` replaces the public mainnet RPC.
+- **Custom** (and any other non-price claim) is settled by the demo resolver from a source or proof link, which is
+  shown on the receipt.
 
 ## X tag bot: [@claimonsol](https://x.com/claimonsol)
 
